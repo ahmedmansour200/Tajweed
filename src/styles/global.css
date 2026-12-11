@@ -1,0 +1,244 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light;
+  --bg: #F6F7F5;
+  --surface: #FFFFFF;
+  --fg: #13222D;
+  --muted: #526370;
+  --line: #E5E7EB;
+  --accent: #0F5C5C;
+  --accent-soft: #E0F0EF;
+  --gold: #C4933F;
+  --gold-soft: #FAF3E6;
+
+  --izhar: #2563EB;
+  --izhar-bg: #EFF6FF;
+  --idgham: #059669;
+  --idgham-bg: #ECFDF5;
+  --iqlab: #D97706;
+  --iqlab-bg: #FFFBEB;
+  --ikhfa: #7C3AED;
+  --ikhfa-bg: #F5F3FF;
+  --madd: #E11D48;
+  --madd-bg: #FFF1F2;
+  --qalqalah: #0891B2;
+  --qalqalah-bg: #ECFEFF;
+
+  --warn-bg: #FFFBEB;
+  --warn-fg: #92400E;
+  --warn-border: #FDE68A;
+
+  --font-display: 'Amiri', 'Traditional Arabic', serif;
+  --font-body: 'IBM Plex Sans Arabic', 'Segoe UI', Tahoma, sans-serif;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0B0F14;
+  --surface: #131A22;
+  --fg: #E6EEF3;
+  --muted: #93A5B5;
+  --line: #222D3A;
+  --accent: #4FD1C5;
+  --accent-soft: #132D2E;
+  --gold: #E5B869;
+  --gold-soft: #2B2314;
+
+  --izhar: #60A5FA;
+  --izhar-bg: #172554;
+  --idgham: #34D399;
+  --idgham-bg: #064E3B;
+  --iqlab: #FBBF24;
+  --iqlab-bg: #451A03;
+  --ikhfa: #A78BFA;
+  --ikhfa-bg: #2E1065;
+  --madd: #FB7185;
+  --madd-bg: #4C0519;
+  --qalqalah: #22D3EE;
+  --qalqalah-bg: #083344;
+
+  --warn-bg: #35260F;
+  --warn-fg: #F3C47A;
+  --warn-border: #6A4919;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 76px;
+  overflow-x: hidden;
+}
+
+body {
+  direction: rtl;
+  margin: 0;
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  line-height: 1.85;
+  overflow-x: hidden;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.q {
+  font-family: var(--font-display);
+  font-size: 1.32em;
+  line-height: 1.9;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+/* Semantic Rule Pills & Tiles */
+.t-izhar {
+  background-color: var(--izhar-bg);
+  color: var(--izhar);
+}
+.t-idgham {
+  background-color: var(--idgham-bg);
+  color: var(--idgham);
+}
+.t-iqlab {
+  background-color: var(--iqlab-bg);
+  color: var(--iqlab);
+}
+.t-ikhfa {
+  background-color: var(--ikhfa-bg);
+  color: var(--ikhfa);
+}
+.t-madd {
+  background-color: var(--madd-bg);
+  color: var(--madd);
+}
+.t-qalqalah {
+  background-color: var(--qalqalah-bg);
+  color: var(--qalqalah);
+}
+
+/* Bento Surface Utility */
+.bento-card {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  min-width: 0;
+}
+
+/* Definition Lists inside RuleCard */
+.rule-dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 18px;
+  align-items: baseline;
+  margin: 0;
+}
+
+.rule-dl dt {
+  color: var(--muted);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.rule-dl dd {
+  margin: 0;
+  min-width: 0;
+}
+
+@media (max-width: 600px) {
+  .rule-dl {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+  .rule-dl dt {
+    margin-top: 10px;
+  }
+}
+
+/* Touch-scrollable tables */
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background-color: var(--surface);
+  max-width: 100%;
+}
+
+.table-scroll table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 460px;
+}
+
+.table-scroll th,
+.table-scroll td {
+  padding: 10px 14px;
+  text-align: start;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  font-size: 0.9375rem;
+}
+
+.table-scroll th {
+  font-size: 0.8125rem;
+  color: var(--muted);
+  font-weight: 600;
+  background-color: var(--bg);
+  white-space: nowrap;
+}
+
+.table-scroll tr:last-child td {
+  border-bottom: 0;
+}
+
+/* 3D Flashcard Flip */
+.flashcard-perspective {
+  perspective: 1200px;
+}
+
+.flashcard-inner {
+  position: relative;
+  width: 100%;
+  min-height: 260px;
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-style: preserve-3d;
+}
+
+.flashcard-inner.flipped {
+  transform: rotateY(180deg);
+}
+
+.flashcard-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1.5rem;
+  border-radius: 1rem;
+  border: 1px solid var(--line);
+  background-color: var(--surface);
+}
+
+.flashcard-back {
+  transform: rotateY(180deg);
+  background-color: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .flashcard-inner {
+    transition: none;
+  }
+}
