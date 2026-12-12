@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -27,6 +27,7 @@ interface MistakesReviewProps {
   onClearAll: () => void;
   onAwardXp: (amount: number) => void;
   onBackToHub: () => void;
+  onActiveReviewChange?: (inProgress: boolean) => void;
 }
 
 interface ReviewQuestionItem {
@@ -62,14 +63,26 @@ export const MistakesReview: React.FC<MistakesReviewProps> = ({
   onClearAll,
   onAwardXp,
   onBackToHub,
+  onActiveReviewChange,
 }) => {
   const [mode, setMode] = useState<'list' | 'review' | 'done'>('list');
   const [confirmClear, setConfirmClear] = useState(false);
+  const [confirmExitReview, setConfirmExitReview] = useState(false);
   const [reviewQueue, setReviewQueue] = useState<ReviewQuestionItem[]>([]);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [resolvedCount, setResolvedCount] = useState(0);
   const [sessionXp, setSessionXp] = useState(0);
+
+  const hasStartedReview = mode === 'review' && (selectedOption !== null || currentIdx > 0);
+
+  useEffect(() => {
+    onActiveReviewChange?.(hasStartedReview);
+  }, [hasStartedReview, onActiveReviewChange]);
+
+  useEffect(() => {
+    return () => onActiveReviewChange?.(false);
+  }, [onActiveReviewChange]);
 
   const groupedByGame = useMemo(() => {
     const map = new Map<GameId, StoredMistake[]>();
@@ -127,7 +140,13 @@ export const MistakesReview: React.FC<MistakesReviewProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <button
             type="button"
-            onClick={() => setMode('list')}
+            onClick={() => {
+              if (hasStartedReview) {
+                setConfirmExitReview(true);
+              } else {
+                setMode('list');
+              }
+            }}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] text-xs sm:text-sm font-semibold text-[var(--fg)] hover:border-[var(--accent)] cursor-pointer min-h-[44px]"
           >
             <ArrowRight className="w-4 h-4" />
@@ -146,6 +165,32 @@ export const MistakesReview: React.FC<MistakesReviewProps> = ({
         </div>
 
         <div className="bento-card p-5 sm:p-7 space-y-5">
+          {confirmExitReview && (
+            <div className="p-4 rounded-xl border border-[var(--madd)]/40 bg-[var(--madd-soft)] space-y-3">
+              <p className="text-sm font-bold text-[var(--fg)]">
+                هل تريد مغادرة جلسة المراجعة؟ لن تُستكمل الأسئلة المتبقية في هذه الجلسة.
+              </p>
+              <div className="flex flex-wrap items-center gap-2 justify-end">
+                <button
+                  type="button"
+                  onClick={() => setConfirmExitReview(false)}
+                  className="px-4 py-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] text-xs sm:text-sm font-semibold text-[var(--fg)] cursor-pointer min-h-[44px]"
+                >
+                  متابعة المراجعة
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setConfirmExitReview(false);
+                    setMode('list');
+                  }}
+                  className="px-4 py-2 rounded-xl bg-[var(--madd)] text-white text-xs sm:text-sm font-bold cursor-pointer min-h-[44px]"
+                >
+                  مغادرة للقائمة
+                </button>
+              </div>
+            </div>
+          )}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className={`text-xs font-bold px-2.5 py-1 rounded-full t-${gameMeta.variant}`}>
               {gameMeta.title}

@@ -1,4 +1,4 @@
-import React, { Suspense, lazy } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -75,13 +75,72 @@ export const GamesHub: React.FC<GamesHubProps> = ({
   onClearMistakes,
   onAwardXp,
 }) => {
+  const [isRoundInProgress, setIsRoundInProgress] = useState(false);
+  const [showExitConfirm, setShowExitConfirm] = useState(false);
+
+  useEffect(() => {
+    setIsRoundInProgress(false);
+    setShowExitConfirm(false);
+  }, [activeGameId, isMistakesView]);
+
+  const requestExitToHub = () => {
+    if (isRoundInProgress) {
+      setShowExitConfirm(true);
+    } else {
+      onSelectGame(null);
+    }
+  };
+
+  const exitConfirmModal = showExitConfirm ? (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4"
+      role="dialog"
+      aria-modal="true"
+      aria-label="تأكيد مغادرة الجولة"
+      onClick={() => setShowExitConfirm(false)}
+    >
+      <div
+        className="w-full max-w-md bento-card p-6 space-y-4 shadow-2xl"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <h3 className="text-lg font-bold text-[var(--fg)]">
+          هل تريد مغادرة الجولة الحالية؟
+        </h3>
+        <p className="text-sm text-[var(--muted)]">
+          لقد بدأت الإجابة بالفعل، وإذا غادرت الآن فسيتم فقدان تقدمك في هذه الجولة.
+        </p>
+        <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2">
+          <button
+            type="button"
+            onClick={() => setShowExitConfirm(false)}
+            className="px-4 py-2.5 rounded-xl bg-[var(--accent)] text-[var(--on-accent)] text-sm font-bold cursor-pointer min-h-[44px]"
+          >
+            متابعة اللعب
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setShowExitConfirm(false);
+              setIsRoundInProgress(false);
+              onSelectGame(null);
+            }}
+            className="px-4 py-2.5 rounded-xl border border-[var(--madd)] t-madd text-sm font-bold cursor-pointer min-h-[44px]"
+          >
+            مغادرة الجولة
+          </button>
+        </div>
+      </div>
+    </div>
+  ) : null;
+
   if (isMistakesView) {
     return (
       <div className="space-y-5 max-w-4xl mx-auto">
+        {exitConfirmModal}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
-            onClick={() => onSelectGame(null)}
+            onClick={requestExitToHub}
             className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] text-xs sm:text-sm font-semibold text-[var(--fg)] hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer min-h-[44px]"
           >
             <ArrowRight className="w-4 h-4" />
@@ -100,7 +159,8 @@ export const GamesHub: React.FC<GamesHubProps> = ({
             onResolveMistake={onResolveMistake}
             onClearAll={onClearMistakes}
             onAwardXp={onAwardXp}
-            onBackToHub={() => onSelectGame(null)}
+            onActiveReviewChange={setIsRoundInProgress}
+            onBackToHub={requestExitToHub}
           />
         </Suspense>
       </div>
@@ -111,11 +171,12 @@ export const GamesHub: React.FC<GamesHubProps> = ({
     const activeMeta = GAMES_META.find((g) => g.id === activeGameId);
     return (
       <div className="space-y-5 max-w-4xl mx-auto">
+        {exitConfirmModal}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
-            onClick={() => onSelectGame(null)}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] text-xs sm:text-sm font-semibold text-[var(--fg)] hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer"
+            onClick={requestExitToHub}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] text-xs sm:text-sm font-semibold text-[var(--fg)] hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer min-h-[44px]"
           >
             <ArrowRight className="w-4 h-4" />
             <span>العودة لساحة الألعاب</span>
@@ -143,28 +204,32 @@ export const GamesHub: React.FC<GamesHubProps> = ({
             <SpeedRuleGame
               onCompleteRound={onRecordResult}
               onRecordMistake={onRecordMistake}
-              onBackToHub={() => onSelectGame(null)}
+              onActiveRoundChange={setIsRoundInProgress}
+              onBackToHub={requestExitToHub}
             />
           )}
           {activeGameId === 'letter-sorter' && (
             <LetterSorterGame
               onCompleteRound={onRecordResult}
               onRecordMistake={onRecordMistake}
-              onBackToHub={() => onSelectGame(null)}
+              onActiveRoundChange={setIsRoundInProgress}
+              onBackToHub={requestExitToHub}
             />
           )}
           {activeGameId === 'madd-harakat' && (
             <MaddHarakatGame
               onCompleteRound={onRecordResult}
               onRecordMistake={onRecordMistake}
-              onBackToHub={() => onSelectGame(null)}
+              onActiveRoundChange={setIsRoundInProgress}
+              onBackToHub={requestExitToHub}
             />
           )}
           {activeGameId === 'hafs-traps' && (
             <HafsTrapsGame
               onCompleteRound={onRecordResult}
               onRecordMistake={onRecordMistake}
-              onBackToHub={() => onSelectGame(null)}
+              onActiveRoundChange={setIsRoundInProgress}
+              onBackToHub={requestExitToHub}
             />
           )}
         </Suspense>

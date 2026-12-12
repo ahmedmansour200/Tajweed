@@ -60,7 +60,7 @@ export const LetterExplorer: React.FC<LetterExplorerProps> = ({
         </div>
 
         <div
-          className="inline-flex flex-wrap bg-[var(--bg)] border border-[var(--line)] rounded-2xl p-1 gap-1"
+          className="grid grid-cols-2 sm:inline-flex w-full sm:w-auto bg-[var(--bg)] border border-[var(--line)] rounded-2xl p-1 gap-1.5"
           role="group"
           aria-label="اختر مبحث الاستكشاف"
         >
@@ -72,7 +72,7 @@ export const LetterExplorer: React.FC<LetterExplorerProps> = ({
                 type="button"
                 aria-pressed={active}
                 onClick={() => setMode(item.id)}
-                className={`px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer min-h-[36px] ${
+                className={`px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-colors cursor-pointer min-h-[44px] text-center ${
                   active
                     ? 'bg-[var(--accent)] text-white dark:text-[#0B0F14]'
                     : 'text-[var(--muted)] hover:text-[var(--fg)]'

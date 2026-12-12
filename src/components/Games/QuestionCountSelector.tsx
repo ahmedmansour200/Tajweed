@@ -44,7 +44,7 @@ export const QuestionCountSelector: React.FC<QuestionCountSelectorProps> = ({
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         {/* Preset Pills + All */}
-        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="اختيارات سريعة لعدد الأسئلة">
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-label="اختيارات سريعة لعدد الأسئلة">
           {validPresets.map((preset) => {
             const active = value === preset;
             return (
@@ -52,7 +52,7 @@ export const QuestionCountSelector: React.FC<QuestionCountSelectorProps> = ({
                 key={preset}
                 type="button"
                 onClick={() => onChange(preset)}
-                className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-colors cursor-pointer min-h-[34px] ${
+                className={`px-3.5 py-2 rounded-full text-xs font-bold border transition-colors cursor-pointer min-h-[44px] min-w-[44px] ${
                   active
                     ? 'bg-[var(--accent)] border-[var(--accent)] text-[var(--on-accent)]'
                     : 'bg-[var(--surface)] border-[var(--line)] text-[var(--fg)] hover:border-[var(--accent)]'
@@ -66,7 +66,7 @@ export const QuestionCountSelector: React.FC<QuestionCountSelectorProps> = ({
           <button
             type="button"
             onClick={() => onChange(safeMax)}
-            className={`px-3 py-1.5 rounded-full text-xs font-bold border transition-colors cursor-pointer min-h-[34px] ${
+            className={`px-3.5 py-2 rounded-full text-xs font-bold border transition-colors cursor-pointer min-h-[44px] ${
               value === safeMax
                 ? 'bg-[var(--accent)] border-[var(--accent)] text-[var(--on-accent)]'
                 : 'bg-[var(--surface)] border-[var(--line)] text-[var(--fg)] hover:border-[var(--accent)]'
@@ -83,9 +83,9 @@ export const QuestionCountSelector: React.FC<QuestionCountSelectorProps> = ({
             onClick={() => onChange(clamp(value - 1))}
             disabled={value <= 1}
             aria-label="إنقاص العدد"
-            className="w-8 h-8 rounded-lg grid place-items-center text-[var(--fg)] hover:bg-[var(--bg)] disabled:opacity-40 cursor-pointer disabled:cursor-default"
+            className="w-11 h-11 rounded-lg grid place-items-center text-[var(--fg)] hover:bg-[var(--bg)] disabled:opacity-40 cursor-pointer disabled:cursor-default"
           >
-            <Minus className="w-3.5 h-3.5" />
+            <Minus className="w-4 h-4" />
           </button>
 
           <input
@@ -104,9 +104,9 @@ export const QuestionCountSelector: React.FC<QuestionCountSelectorProps> = ({
             onClick={() => onChange(clamp(value + 1))}
             disabled={value >= safeMax}
             aria-label="زيادة العدد"
-            className="w-8 h-8 rounded-lg grid place-items-center text-[var(--fg)] hover:bg-[var(--bg)] disabled:opacity-40 cursor-pointer disabled:cursor-default"
+            className="w-11 h-11 rounded-lg grid place-items-center text-[var(--fg)] hover:bg-[var(--bg)] disabled:opacity-40 cursor-pointer disabled:cursor-default"
           >
-            <Plus className="w-3.5 h-3.5" />
+            <Plus className="w-4 h-4" />
           </button>
         </div>
       </div>

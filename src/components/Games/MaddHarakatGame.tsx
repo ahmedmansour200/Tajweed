@@ -24,6 +24,7 @@ interface MaddHarakatGameProps {
   onCompleteRound: (input: RecordGameInput) => RecordGameOutcome;
   onRecordMistake?: (input: RecordMistakeInput) => void;
   onBackToHub: () => void;
+  onActiveRoundChange?: (inProgress: boolean) => void;
 }
 
 const DEFAULT_ROUND_SIZE = 10;
@@ -32,6 +33,7 @@ export const MaddHarakatGame: React.FC<MaddHarakatGameProps> = ({
   onCompleteRound,
   onRecordMistake,
   onBackToHub,
+  onActiveRoundChange,
 }) => {
   const [phase, setPhase] = useState<'setup' | 'playing' | 'summary'>('setup');
   const [questionCount, setQuestionCount] = useState<number>(DEFAULT_ROUND_SIZE);
@@ -50,6 +52,15 @@ export const MaddHarakatGame: React.FC<MaddHarakatGameProps> = ({
   });
 
   const currentQ = questions[currentIdx];
+
+  useEffect(() => {
+    const inProgress = phase === 'playing' && (selectedOption !== null || currentIdx > 0);
+    onActiveRoundChange?.(inProgress);
+  }, [phase, selectedOption, currentIdx, onActiveRoundChange]);
+
+  useEffect(() => {
+    return () => onActiveRoundChange?.(false);
+  }, [onActiveRoundChange]);
 
   const startNewRound = useCallback(
     (countOverride?: number) => {
@@ -224,6 +235,7 @@ export const MaddHarakatGame: React.FC<MaddHarakatGameProps> = ({
         maxStreak={maxStreak}
         isNewHighScore={outcome.isNewHighScore}
         isNewBestStreak={outcome.isNewBestStreak}
+        xpFormula="100 نقطة و +15 XP لكل إجابة صحيحة، ومكافأة سلسلة (+10 نقاط و +5 XP) عند 3 إجابات متتالية فأكثر."
         mistakes={mistakes}
         onPlayAgain={() => startNewRound()}
         onChangeMode={() => setPhase('setup')}

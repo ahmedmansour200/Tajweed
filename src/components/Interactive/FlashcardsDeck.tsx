@@ -86,7 +86,7 @@ export const FlashcardsDeck: React.FC = () => {
         <button
           type="button"
           onClick={handlePrev}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-sm font-semibold text-[var(--fg)] hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer min-h-[42px]"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-sm font-semibold text-[var(--fg)] hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer min-h-[44px]"
         >
           <ChevronRight className="w-4 h-4" />
           <span>السابق</span>
@@ -95,7 +95,7 @@ export const FlashcardsDeck: React.FC = () => {
         <button
           type="button"
           onClick={() => setFlipped((prev) => !prev)}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--accent)] text-[var(--on-accent)] text-sm font-semibold cursor-pointer min-h-[42px]"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--accent)] text-[var(--on-accent)] text-sm font-semibold cursor-pointer min-h-[44px]"
         >
           <RotateCw className="w-4 h-4" />
           <span>{flipped ? 'إخفاء الإجابة' : 'إظهار الإجابة'}</span>
@@ -104,7 +104,7 @@ export const FlashcardsDeck: React.FC = () => {
         <button
           type="button"
           onClick={handleNext}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-sm font-semibold text-[var(--fg)] hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer min-h-[42px]"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-sm font-semibold text-[var(--fg)] hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer min-h-[44px]"
         >
           <span>التالي</span>
           <ChevronLeft className="w-4 h-4" />

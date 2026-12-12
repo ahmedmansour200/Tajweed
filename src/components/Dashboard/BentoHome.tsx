@@ -132,12 +132,12 @@ export const BentoHome: React.FC<BentoHomeProps> = React.memo(
                 />
               </div>
 
-              <div className="flex flex-wrap gap-1.5 pt-1">
+              <div className="flex flex-wrap gap-2 pt-1">
                 {QUICK_RULE_PILLS.map((pill) => (
                   <Link
                     key={pill.label}
                     to={pill.to}
-                    className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full hover:opacity-85 transition-opacity ${pill.className}`}
+                    className={`inline-flex items-center justify-center min-h-[44px] text-xs font-bold px-3.5 rounded-full hover:opacity-85 transition-opacity ${pill.className}`}
                   >
                     {pill.label}
                   </Link>
@@ -180,7 +180,7 @@ export const BentoHome: React.FC<BentoHomeProps> = React.memo(
 
               <Link
                 to={ROUTES.GAMES}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--accent)] text-[var(--on-accent)] text-xs sm:text-sm font-bold hover:opacity-95 transition-opacity shrink-0 min-h-[42px]"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--accent)] text-[var(--on-accent)] text-xs sm:text-sm font-bold hover:opacity-95 transition-opacity shrink-0 min-h-[44px]"
               >
                 <span>ادخل ساحة الألعاب</span>
                 <ArrowLeft className="w-4 h-4" />
@@ -195,7 +195,7 @@ export const BentoHome: React.FC<BentoHomeProps> = React.memo(
                 <Link
                   key={game.id}
                   to={gamePath(game.id)}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)] text-xs font-bold text-[var(--fg)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
+                  className="inline-flex items-center gap-1.5 px-3.5 min-h-[44px] rounded-full border border-[var(--line)] bg-[var(--surface)] text-xs font-bold text-[var(--fg)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
                 >
                   {QUICK_GAME_ICONS[game.id]}
                   <span>{game.title}</span>
@@ -289,7 +289,7 @@ export const BentoHome: React.FC<BentoHomeProps> = React.memo(
                     role="tab"
                     aria-selected={active}
                     onClick={() => setActiveCategory(cat)}
-                    className={`px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold border transition-colors cursor-pointer ${
+                    className={`px-3.5 min-h-[44px] rounded-full text-xs sm:text-sm font-semibold border transition-colors cursor-pointer ${
                       active
                         ? 'bg-[var(--accent)] border-[var(--accent)] text-[var(--on-accent)]'
                         : 'bg-[var(--surface)] border-[var(--line)] text-[var(--muted)] hover:border-[var(--accent)]'

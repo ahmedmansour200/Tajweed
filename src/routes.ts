@@ -88,7 +88,8 @@ export interface RouteMeta {
 }
 
 export function getRouteMeta(pathname: string): RouteMeta {
-  if (pathname === '/' || pathname === '/home') {
+  const cleanPath = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+  if (cleanPath === '/' || cleanPath === '/home') {
     return {
       title: `${APP_NAME} · مرجع تفاعلي في علم التجويد`,
       isHome: true,
@@ -97,7 +98,7 @@ export function getRouteMeta(pathname: string): RouteMeta {
     };
   }
 
-  if (pathname === ROUTES.TOOLS) {
+  if (cleanPath === ROUTES.TOOLS) {
     return {
       title: `الأدوات التفاعلية · ${APP_NAME}`,
       breadcrumb: 'الأدوات التفاعلية',
@@ -107,8 +108,8 @@ export function getRouteMeta(pathname: string): RouteMeta {
     };
   }
 
-  if (pathname.startsWith('/tools/')) {
-    const toolId = pathname.slice('/tools/'.length);
+  if (cleanPath.startsWith('/tools/')) {
+    const toolId = cleanPath.slice('/tools/'.length);
     if (isToolId(toolId)) {
       const tool = TOOL_ITEMS_BY_ID[toolId];
       return {
@@ -121,7 +122,7 @@ export function getRouteMeta(pathname: string): RouteMeta {
     }
   }
 
-  if (pathname === ROUTES.GAMES) {
+  if (cleanPath === ROUTES.GAMES) {
     return {
       title: `ساحة الألعاب والتحديات · ${APP_NAME}`,
       breadcrumb: 'ساحة الألعاب والتحديات',
@@ -131,7 +132,7 @@ export function getRouteMeta(pathname: string): RouteMeta {
     };
   }
 
-  if (pathname === ROUTES.GAMES_MISTAKES) {
+  if (cleanPath === ROUTES.GAMES_MISTAKES) {
     return {
       title: `أخطائي للمراجعة · ${APP_NAME}`,
       breadcrumb: 'ساحة الألعاب / أخطائي',
@@ -141,8 +142,8 @@ export function getRouteMeta(pathname: string): RouteMeta {
     };
   }
 
-  if (pathname.startsWith('/games/')) {
-    const gameId = pathname.slice('/games/'.length);
+  if (cleanPath.startsWith('/games/')) {
+    const gameId = cleanPath.slice('/games/'.length);
     if (isGameId(gameId)) {
       const game = GAMES_META_BY_ID[gameId];
       return {
@@ -155,8 +156,8 @@ export function getRouteMeta(pathname: string): RouteMeta {
     }
   }
 
-  if (pathname.startsWith('/chapters/')) {
-    const chapterId = pathname.slice('/chapters/'.length);
+  if (cleanPath.startsWith('/chapters/')) {
+    const chapterId = cleanPath.slice('/chapters/'.length);
     const chapter = CHAPTERS_META_BY_ID[chapterId];
     if (chapter) {
       return {

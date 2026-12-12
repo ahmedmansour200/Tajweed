@@ -25,6 +25,7 @@ interface SpeedRuleGameProps {
   onCompleteRound: (input: RecordGameInput) => RecordGameOutcome;
   onRecordMistake?: (input: RecordMistakeInput) => void;
   onBackToHub: () => void;
+  onActiveRoundChange?: (inProgress: boolean) => void;
 }
 
 interface PreparedQuestion {
@@ -46,6 +47,7 @@ export const SpeedRuleGame: React.FC<SpeedRuleGameProps> = ({
   onCompleteRound,
   onRecordMistake,
   onBackToHub,
+  onActiveRoundChange,
 }) => {
   const [phase, setPhase] = useState<'setup' | 'playing' | 'summary'>('setup');
   const [questionCount, setQuestionCount] = useState<number>(DEFAULT_ROUND_SIZE);
@@ -66,6 +68,15 @@ export const SpeedRuleGame: React.FC<SpeedRuleGameProps> = ({
   });
 
   const currentItem = roundItems[currentIdx];
+
+  useEffect(() => {
+    const inProgress = phase === 'playing' && (selectedAnswer !== null || currentIdx > 0);
+    onActiveRoundChange?.(inProgress);
+  }, [phase, selectedAnswer, currentIdx, onActiveRoundChange]);
+
+  useEffect(() => {
+    return () => onActiveRoundChange?.(false);
+  }, [onActiveRoundChange]);
 
   const startRound = useCallback(
     (timedMode: boolean, countOverride?: number) => {
@@ -313,6 +324,11 @@ export const SpeedRuleGame: React.FC<SpeedRuleGameProps> = ({
         maxStreak={maxStreak}
         isNewHighScore={outcome.isNewHighScore}
         isNewBestStreak={outcome.isNewBestStreak}
+        xpFormula={
+          isTimed
+            ? 'الوضع الموقوت: 100 نقطة + (ضعف الثواني المتبقية) و +20 XP لكل إجابة صحيحة، ومكافأة سلسلة (+10 نقاط و +5 XP) عند 3 إجابات متتالية فأكثر.'
+            : 'الوضع العادي: 100 نقطة و +15 XP لكل إجابة صحيحة، ومكافأة سلسلة (+10 نقاط و +5 XP) عند 3 إجابات متتالية فأكثر.'
+        }
         mistakes={mistakes}
         onPlayAgain={() => startRound(isTimed)}
         onChangeMode={() => setPhase('setup')}

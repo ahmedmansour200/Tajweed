@@ -27,7 +27,7 @@ export const MaddExplorer: React.FC = () => {
               type="button"
               aria-pressed={isSelected}
               onClick={() => setSelectedId(item.id)}
-              className={`px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold border-2 cursor-pointer transition-transform hover:-translate-y-0.5 t-${item.variant} ${
+              className={`px-3.5 min-h-[44px] py-2 rounded-full text-xs sm:text-sm font-semibold border-2 cursor-pointer transition-transform hover:-translate-y-0.5 t-${item.variant} ${
                 isSelected ? 'border-[var(--fg)] shadow-sm' : 'border-transparent'
               }`}
             >

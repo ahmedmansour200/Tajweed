@@ -89,9 +89,9 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(
               type="button"
               onClick={onCloseMobile}
               aria-label="إغلاق القائمة"
-              className="lg:hidden p-1.5 rounded-lg border border-[var(--line)] bg-[var(--bg)] text-[var(--fg)] cursor-pointer"
+              className="lg:hidden min-w-[44px] min-h-[44px] grid place-items-center rounded-xl border border-[var(--line)] bg-[var(--bg)] text-[var(--fg)] cursor-pointer"
             >
-              <X className="w-4 h-4" />
+              <X className="w-5 h-5" />
             </button>
           </div>
 
@@ -100,7 +100,7 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(
               to={ROUTES.HOME}
               onClick={onCloseMobile}
               aria-current={activeNavKey === ROUTES.HOME ? 'page' : undefined}
-              className={`w-full text-start px-3 py-2 rounded-xl border flex items-center gap-2.5 text-sm font-semibold transition-colors ${
+              className={`w-full text-start px-3 py-2 rounded-xl border flex items-center gap-2.5 text-sm font-semibold transition-colors min-h-[44px] ${
                 activeNavKey === ROUTES.HOME
                   ? 'bg-[var(--accent-soft)] border-[var(--accent)] text-[var(--accent)]'
                   : 'border-transparent hover:bg-[var(--bg)] text-[var(--fg)]'
@@ -114,7 +114,7 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(
               to={ROUTES.TOOLS}
               onClick={onCloseMobile}
               aria-current={activeNavKey === ROUTES.TOOLS ? 'page' : undefined}
-              className={`w-full text-start px-3 py-2 rounded-xl border flex items-center gap-2.5 text-sm font-semibold transition-colors ${
+              className={`w-full text-start px-3 py-2 rounded-xl border flex items-center gap-2.5 text-sm font-semibold transition-colors min-h-[44px] ${
                 activeNavKey === ROUTES.TOOLS
                   ? 'bg-[var(--accent-soft)] border-[var(--accent)] text-[var(--accent)]'
                   : 'border-transparent hover:bg-[var(--bg)] text-[var(--fg)]'
@@ -128,7 +128,7 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(
               to={ROUTES.GAMES}
               onClick={onCloseMobile}
               aria-current={activeNavKey === ROUTES.GAMES ? 'page' : undefined}
-              className={`w-full text-start px-3 py-2 rounded-xl border flex items-center justify-between gap-2 text-sm font-semibold transition-colors ${
+              className={`w-full text-start px-3 py-2 rounded-xl border flex items-center justify-between gap-2 text-sm font-semibold transition-colors min-h-[44px] ${
                 activeNavKey === ROUTES.GAMES
                   ? 'bg-[var(--accent-soft)] border-[var(--accent)] text-[var(--accent)]'
                   : 'border-transparent hover:bg-[var(--bg)] text-[var(--fg)]'
@@ -159,7 +159,7 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(
                   to={target}
                   onClick={onCloseMobile}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`w-full text-start px-2.5 py-2 rounded-xl border flex items-center gap-2.5 transition-colors ${
+                  className={`w-full text-start px-2.5 py-2 rounded-xl border flex items-center gap-2.5 transition-colors min-h-[44px] ${
                     isActive
                       ? 'bg-[var(--accent-soft)] border-[var(--accent)] text-[var(--accent)]'
                       : 'border-transparent hover:bg-[var(--bg)] text-[var(--fg)]'

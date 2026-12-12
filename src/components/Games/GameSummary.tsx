@@ -19,6 +19,7 @@ interface GameSummaryProps {
   score: number;
   xpEarned: number;
   maxStreak: number;
+  xpFormula?: string;
   isNewHighScore: boolean;
   isNewBestStreak: boolean;
   mistakes: GameMistake[];
@@ -34,6 +35,7 @@ export const GameSummary: React.FC<GameSummaryProps> = ({
   score,
   xpEarned,
   maxStreak,
+  xpFormula,
   isNewHighScore,
   isNewBestStreak,
   mistakes,
@@ -123,6 +125,12 @@ export const GameSummary: React.FC<GameSummaryProps> = ({
             </div>
           </div>
         </div>
+
+        {xpFormula && (
+          <div className="mt-3 text-xs text-[var(--muted)] bg-[var(--bg)] border border-[var(--line)] rounded-xl px-3.5 py-2.5 leading-relaxed">
+            {xpFormula}
+          </div>
+        )}
 
         {/* Action Buttons */}
         <div className="flex flex-wrap items-center justify-center gap-3 mt-6">

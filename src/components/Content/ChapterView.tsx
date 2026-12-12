@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { CHAPTERS_INDEX } from '../../data/chaptersIndex';
 import type { ChapterContent } from '../../types/tajweed';
+import { formatArabicCount } from '../../utils/arabicPlural';
 import { ComparisonTable } from '../ComparisonTable';
 import { ExampleTable } from '../ExampleTable';
 import { LetterExplorer } from '../Interactive/LetterExplorer';
@@ -125,7 +126,14 @@ export const ChapterView: React.FC<ChapterViewProps> = ({
             <div>
               <div className="text-xs text-[var(--muted)]">مباحث الباب</div>
               <div className="text-sm font-bold text-[var(--fg)]">
-                {rulesCount > 0 ? `${rulesCount} محاور رئيسية` : 'ملخص شامل'}
+                {rulesCount > 0
+                  ? formatArabicCount(rulesCount, {
+                      singular: 'محور رئيسي واحد',
+                      dual: 'محوران رئيسيان',
+                      plural: 'محاور رئيسية',
+                      accusative: 'محورًا رئيسيًا',
+                    })
+                  : 'ملخص شامل'}
               </div>
             </div>
           </div>
@@ -133,14 +141,21 @@ export const ChapterView: React.FC<ChapterViewProps> = ({
           <div className="bento-card p-3.5">
             <div className="text-xs text-[var(--muted)]">شواهد المتون</div>
             <div className="text-sm font-bold text-[var(--gold)]">
-              {versesCount > 0 ? `${versesCount} أبيات مضبوطة` : 'أمثلة قرآنية موثقة'}
+              {versesCount > 0
+                ? formatArabicCount(versesCount, {
+                    singular: 'بيت واحد مضبوط',
+                    dual: 'بيتان مضبوطان',
+                    plural: 'أبيات مضبوطة',
+                    accusative: 'بيتًا مضبوطًا',
+                  })
+                : 'أمثلة قرآنية موثقة'}
             </div>
           </div>
 
           <button
             type="button"
             onClick={() => onToggleComplete(meta.id)}
-            className={`col-span-2 sm:col-span-1 bento-card p-3.5 flex items-center justify-center gap-2 text-sm font-bold cursor-pointer transition-colors ${
+            className={`col-span-2 sm:col-span-1 bento-card p-3.5 min-h-[44px] flex items-center justify-center gap-2 text-sm font-bold cursor-pointer transition-colors ${
               isCompleted
                 ? 't-idgham border-[var(--idgham)]/40'
                 : 'hover:border-[var(--accent)] text-[var(--fg)]'
@@ -161,13 +176,13 @@ export const ChapterView: React.FC<ChapterViewProps> = ({
         </div>
 
         {toc.length > 1 && (
-          <div className="flex flex-wrap gap-1.5 pt-1" aria-label="محتويات الباب">
+          <div className="flex flex-wrap gap-2 pt-1" aria-label="محتويات الباب">
             {toc.map((item) => (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => scrollToSection(item.id)}
-                className="px-3 py-1 rounded-full border border-[var(--line)] bg-[var(--surface)] text-xs font-semibold text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer"
+                className="px-3.5 py-2 min-h-[44px] rounded-full border border-[var(--line)] bg-[var(--surface)] text-xs font-semibold text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer"
               >
                 {item.label}
               </button>

@@ -27,6 +27,7 @@ interface HafsTrapsGameProps {
   onCompleteRound: (input: RecordGameInput) => RecordGameOutcome;
   onRecordMistake?: (input: RecordMistakeInput) => void;
   onBackToHub: () => void;
+  onActiveRoundChange?: (inProgress: boolean) => void;
 }
 
 interface PreparedTrap {
@@ -47,6 +48,7 @@ export const HafsTrapsGame: React.FC<HafsTrapsGameProps> = ({
   onCompleteRound,
   onRecordMistake,
   onBackToHub,
+  onActiveRoundChange,
 }) => {
   const [phase, setPhase] = useState<'setup' | 'playing' | 'summary'>('setup');
   const [questionCount, setQuestionCount] = useState<number>(DEFAULT_ROUND_SIZE);
@@ -65,6 +67,15 @@ export const HafsTrapsGame: React.FC<HafsTrapsGameProps> = ({
   });
 
   const currentItem = roundItems[currentIdx];
+
+  useEffect(() => {
+    const inProgress = phase === 'playing' && (selectedOption !== null || currentIdx > 0);
+    onActiveRoundChange?.(inProgress);
+  }, [phase, selectedOption, currentIdx, onActiveRoundChange]);
+
+  useEffect(() => {
+    return () => onActiveRoundChange?.(false);
+  }, [onActiveRoundChange]);
 
   const startNewRound = useCallback(
     (countOverride?: number) => {
@@ -240,6 +251,7 @@ export const HafsTrapsGame: React.FC<HafsTrapsGameProps> = ({
         maxStreak={maxStreak}
         isNewHighScore={outcome.isNewHighScore}
         isNewBestStreak={outcome.isNewBestStreak}
+        xpFormula="120 نقطة و +20 XP لكل إجابة صحيحة، ومكافأة سلسلة (+10 نقاط و +5 XP) عند 3 إجابات متتالية فأكثر."
         mistakes={mistakes}
         onPlayAgain={() => startNewRound()}
         onChangeMode={() => setPhase('setup')}

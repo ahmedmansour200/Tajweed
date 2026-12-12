@@ -54,7 +54,7 @@ export const TopBar: React.FC<TopBarProps> = React.memo(
             type="button"
             onClick={onOpenMobileMenu}
             aria-label="فتح فهرس الأبواب"
-            className="lg:hidden p-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-[var(--fg)] hover:border-[var(--accent)] cursor-pointer"
+            className="lg:hidden min-w-[44px] min-h-[44px] grid place-items-center rounded-xl border border-[var(--line)] bg-[var(--bg)] text-[var(--fg)] hover:border-[var(--accent)] cursor-pointer shrink-0"
           >
             <Menu className="w-5 h-5" />
           </button>
@@ -63,7 +63,7 @@ export const TopBar: React.FC<TopBarProps> = React.memo(
             type="button"
             onClick={onToggleDesktopSidebar}
             aria-label={isSidebarCollapsed ? 'إظهار الفهرس الجانبي' : 'إخفاء الفهرس الجانبي'}
-            className="hidden lg:grid place-items-center p-2 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-[var(--fg)] hover:border-[var(--accent)] cursor-pointer"
+            className="hidden lg:grid place-items-center min-w-[44px] min-h-[44px] rounded-xl border border-[var(--line)] bg-[var(--bg)] text-[var(--fg)] hover:border-[var(--accent)] cursor-pointer shrink-0"
           >
             {isSidebarCollapsed ? (
               <PanelRightOpen className="w-4 h-4" />
@@ -76,9 +76,9 @@ export const TopBar: React.FC<TopBarProps> = React.memo(
             <div className="flex items-center gap-2 min-w-0">
               <Link
                 to={ROUTES.HOME}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-xs sm:text-sm font-semibold text-[var(--fg)] hover:border-[var(--accent)] hover:text-[var(--accent)] shrink-0"
+                className="inline-flex items-center justify-center gap-1.5 px-3 min-h-[44px] min-w-[44px] rounded-xl border border-[var(--line)] bg-[var(--bg)] text-xs sm:text-sm font-semibold text-[var(--fg)] hover:border-[var(--accent)] hover:text-[var(--accent)] shrink-0"
               >
-                <Home className="w-3.5 h-3.5" />
+                <Home className="w-4 h-4" />
                 <span className="hidden sm:inline">الرئيسية</span>
               </Link>
               {breadcrumbTitle && (
@@ -92,10 +92,11 @@ export const TopBar: React.FC<TopBarProps> = React.memo(
           <button
             type="button"
             onClick={onOpenSearch}
-            className="flex-1 min-w-0 max-w-md ms-auto flex items-center gap-2 px-3.5 py-2 rounded-full border border-[var(--line)] bg-[var(--bg)] text-xs sm:text-sm text-[var(--muted)] hover:border-[var(--accent)] cursor-pointer text-start"
+            className="flex-1 min-w-0 max-w-md ms-auto flex items-center gap-2 px-3.5 min-h-[44px] rounded-full border border-[var(--line)] bg-[var(--bg)] text-xs sm:text-sm text-[var(--muted)] hover:border-[var(--accent)] cursor-pointer text-start"
           >
             <Search className="w-4 h-4 shrink-0 text-[var(--accent)]" />
-            <span className="truncate">ابحث في الأبواب والأحكام...</span>
+            <span className="sm:hidden">ابحث…</span>
+            <span className="hidden sm:inline truncate">ابحث في الأبواب والأحكام...</span>
           </button>
 
           {isChapterRoute && (
@@ -105,7 +106,7 @@ export const TopBar: React.FC<TopBarProps> = React.memo(
                 onClick={onDecreaseFont}
                 aria-label="تصغير الخط"
                 title="تصغير الخط"
-                className="px-2 py-1 text-xs font-bold rounded-lg hover:bg-[var(--surface)] cursor-pointer"
+                className="min-w-[44px] min-h-[44px] grid place-items-center text-xs font-bold rounded-lg hover:bg-[var(--surface)] cursor-pointer"
               >
                 أ-
               </button>
@@ -114,7 +115,7 @@ export const TopBar: React.FC<TopBarProps> = React.memo(
                 onClick={onIncreaseFont}
                 aria-label="تكبير الخط"
                 title="تكبير الخط"
-                className="px-2 py-1 text-xs font-bold rounded-lg hover:bg-[var(--surface)] cursor-pointer"
+                className="min-w-[44px] min-h-[44px] grid place-items-center text-xs font-bold rounded-lg hover:bg-[var(--surface)] cursor-pointer"
               >
                 أ+
               </button>
@@ -126,7 +127,8 @@ export const TopBar: React.FC<TopBarProps> = React.memo(
               type="button"
               onClick={onToggleFocusMode}
               title="وضع التركيز"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-xs sm:text-sm font-semibold text-[var(--fg)] hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer shrink-0"
+              aria-label="وضع التركيز"
+              className="inline-flex items-center justify-center gap-1.5 px-3 min-h-[44px] min-w-[44px] rounded-xl border border-[var(--line)] bg-[var(--bg)] text-xs sm:text-sm font-semibold text-[var(--fg)] hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer shrink-0"
             >
               <Eye className="w-4 h-4 text-[var(--accent)]" />
               <span className="hidden md:inline">وضع التركيز</span>
@@ -137,7 +139,7 @@ export const TopBar: React.FC<TopBarProps> = React.memo(
             type="button"
             onClick={onToggleTheme}
             aria-label={theme === 'dark' ? 'التبديل إلى الوضع النهاري' : 'التبديل إلى الوضع الليلي'}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-xs sm:text-sm font-semibold text-[var(--fg)] hover:border-[var(--accent)] cursor-pointer shrink-0"
+            className="inline-flex items-center justify-center gap-1.5 px-3 min-h-[44px] min-w-[44px] rounded-xl border border-[var(--line)] bg-[var(--bg)] text-xs sm:text-sm font-semibold text-[var(--fg)] hover:border-[var(--accent)] cursor-pointer shrink-0"
           >
             {theme === 'dark' ? (
               <Sun className="w-4 h-4 text-[var(--gold)]" />

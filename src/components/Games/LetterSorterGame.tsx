@@ -24,6 +24,7 @@ interface LetterSorterGameProps {
   onCompleteRound: (input: RecordGameInput) => RecordGameOutcome;
   onRecordMistake?: (input: RecordMistakeInput) => void;
   onBackToHub: () => void;
+  onActiveRoundChange?: (inProgress: boolean) => void;
 }
 
 const DEFAULT_ROUND_SIZE = 12;
@@ -40,6 +41,7 @@ export const LetterSorterGame: React.FC<LetterSorterGameProps> = ({
   onCompleteRound,
   onRecordMistake,
   onBackToHub,
+  onActiveRoundChange,
 }) => {
   const [phase, setPhase] = useState<'select-mode' | 'playing' | 'summary'>('select-mode');
   const [questionCount, setQuestionCount] = useState<number>(DEFAULT_ROUND_SIZE);
@@ -59,6 +61,15 @@ export const LetterSorterGame: React.FC<LetterSorterGameProps> = ({
   });
 
   const currentCard = cards[currentIdx];
+
+  useEffect(() => {
+    const inProgress = phase === 'playing' && (selectedBucketId !== null || currentIdx > 0);
+    onActiveRoundChange?.(inProgress);
+  }, [phase, selectedBucketId, currentIdx, onActiveRoundChange]);
+
+  useEffect(() => {
+    return () => onActiveRoundChange?.(false);
+  }, [onActiveRoundChange]);
 
   const startMode = useCallback(
     (mode: LetterSorterMode, countOverride?: number) => {
@@ -282,6 +293,7 @@ export const LetterSorterGame: React.FC<LetterSorterGameProps> = ({
         maxStreak={maxStreak}
         isNewHighScore={outcome.isNewHighScore}
         isNewBestStreak={outcome.isNewBestStreak}
+        xpFormula="50 نقطة و +10 XP لكل إجابة صحيحة، وتُضرب في معامل السلسلة المتتالية (×2 من الإجابة 2، ×3 من الإجابة 4، ×5 من الإجابة 7 فأكثر)."
         mistakes={mistakes}
         onPlayAgain={() => startMode(activeMode)}
         onChangeMode={() => setPhase('select-mode')}
