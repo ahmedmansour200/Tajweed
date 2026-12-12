@@ -7,16 +7,20 @@ import {
   BookOpen,
   CheckCircle2,
   Compass,
+  Download,
   Flame,
   Gamepad2,
   Layers,
   Search,
+  Share,
   Sparkles,
+  X,
   Zap,
 } from 'lucide-react';
 import { CATEGORY_TABS, CHAPTERS_INDEX } from '../../data/chaptersIndex';
 import { GAMES_META, type GameId } from '../../data/gamesMeta';
 import type { GameStatsState } from '../../hooks/useGameStats';
+import { usePwaInstall } from '../../hooks/usePwaInstall';
 import { chapterPath, gamePath, ROUTES } from '../../routes';
 import type { ChapterCategory } from '../../types/tajweed';
 
@@ -55,6 +59,12 @@ export const BentoHome: React.FC<BentoHomeProps> = React.memo(
     onOpenSearch,
   }) => {
     const [activeCategory, setActiveCategory] = useState<ChapterCategory>('الكل');
+    const {
+      canShowAndroidInstall,
+      canShowIosHint,
+      promptInstall,
+      dismissInstall,
+    } = usePwaInstall();
 
     const filteredChapters = useMemo(
       () =>
@@ -66,6 +76,56 @@ export const BentoHome: React.FC<BentoHomeProps> = React.memo(
 
     return (
       <div className="space-y-8">
+        {(canShowAndroidInstall || canShowIosHint) && (
+          <section
+            aria-label="تثبيت التطبيق"
+            className="bento-card p-4 sm:p-5 border-[var(--accent)]/35 flex flex-wrap items-center justify-between gap-3"
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <div className="w-11 h-11 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)] grid place-items-center shrink-0">
+                {canShowIosHint ? (
+                  <Share className="w-5 h-5" />
+                ) : (
+                  <Download className="w-5 h-5" />
+                )}
+              </div>
+              <div className="min-w-0">
+                <h2 className="text-sm sm:text-base font-bold text-[var(--fg)]">
+                  {canShowIosHint
+                    ? 'أضف «مفتاح التلاوة» إلى الشاشة الرئيسية'
+                    : 'ثبّت التطبيق على هاتفك'}
+                </h2>
+                <p className="text-xs text-[var(--muted)] mt-0.5">
+                  {canShowIosHint
+                    ? 'اضغط على زر المشاركة في Safari ثم اختر «إضافة إلى الشاشة الرئيسية» للتصفح دون إنترنت.'
+                    : 'افتح جميع الأبواب والألعاب فورًا دون اتصال بالإنترنت وبواجهة مستقلة.'}
+                </p>
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2 shrink-0 ms-auto">
+              {canShowAndroidInstall && (
+                <button
+                  type="button"
+                  onClick={() => void promptInstall()}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--accent)] text-[var(--on-accent)] text-xs sm:text-sm font-bold cursor-pointer hover:opacity-95 min-h-[44px]"
+                >
+                  <Download className="w-4 h-4" />
+                  <span>تثبيت التطبيق</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={dismissInstall}
+                aria-label="إخفاء دعوة التثبيت"
+                className="w-11 h-11 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-[var(--muted)] hover:text-[var(--fg)] grid place-items-center cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          </section>
+        )}
+
         {/* Row 1: Hero Bento (2 cols) + Progress Tracker Bento (1 col) */}
         <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div className="lg:col-span-2 bento-card p-6 sm:p-7 flex flex-col justify-between gap-5">

@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-
 import { BentoHome } from './components/Dashboard/BentoHome';
 import { Footer } from './components/Layout/Footer';
 import { PageLoader } from './components/Layout/PageLoader';
+import { PwaStatusBar } from './components/Layout/PwaStatusBar';
 import { Sidebar } from './components/Layout/Sidebar';
 import { TopBar } from './components/Layout/TopBar';
 import { CHAPTERS_INDEX, CHAPTERS_META_BY_ID } from './data/chaptersIndex';
@@ -245,6 +246,8 @@ export const App: React.FC = () => {
           />
         </Suspense>
       )}
+
+      <PwaStatusBar />
     </div>
   );
 };
