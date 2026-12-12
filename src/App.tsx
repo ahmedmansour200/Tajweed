@@ -8,6 +8,7 @@ import { TopBar } from './components/Layout/TopBar';
 import { CHAPTERS_INDEX, CHAPTERS_META_BY_ID } from './data/chaptersIndex';
 import { useFocusMode } from './hooks/useFocusMode';
 import { useGameStats } from './hooks/useGameStats';
+import { useMistakes } from './hooks/useMistakes';
 import { useProgress } from './hooks/useProgress';
 import { useTheme } from './hooks/useTheme';
 import { chapterPath, getRouteMeta, ROUTES } from './routes';
@@ -54,7 +55,18 @@ export const App: React.FC = () => {
     increaseFont,
     decreaseFont,
   } = useFocusMode();
-  const { stats: gameStats, rank: playerRank, recordGameResult } = useGameStats();
+  const {
+    stats: gameStats,
+    rank: playerRank,
+    recordGameResult,
+    awardXp,
+  } = useGameStats();
+  const {
+    mistakes,
+    recordMistake,
+    resolveMistake,
+    clearAllMistakes,
+  } = useMistakes();
 
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
@@ -171,7 +183,28 @@ export const App: React.FC = () => {
                   <GamesPage
                     stats={gameStats}
                     rank={playerRank}
+                    mistakes={mistakes}
                     onRecordResult={recordGameResult}
+                    onRecordMistake={recordMistake}
+                    onResolveMistake={resolveMistake}
+                    onClearMistakes={clearAllMistakes}
+                    onAwardXp={awardXp}
+                    onOpenSearch={openSearch}
+                  />
+                }
+              />
+              <Route
+                path={ROUTES.GAMES_MISTAKES}
+                element={
+                  <GamesPage
+                    stats={gameStats}
+                    rank={playerRank}
+                    mistakes={mistakes}
+                    onRecordResult={recordGameResult}
+                    onRecordMistake={recordMistake}
+                    onResolveMistake={resolveMistake}
+                    onClearMistakes={clearAllMistakes}
+                    onAwardXp={awardXp}
                     onOpenSearch={openSearch}
                   />
                 }
@@ -182,7 +215,12 @@ export const App: React.FC = () => {
                   <GamesPage
                     stats={gameStats}
                     rank={playerRank}
+                    mistakes={mistakes}
                     onRecordResult={recordGameResult}
+                    onRecordMistake={recordMistake}
+                    onResolveMistake={resolveMistake}
+                    onClearMistakes={clearAllMistakes}
+                    onAwardXp={awardXp}
                     onOpenSearch={openSearch}
                   />
                 }

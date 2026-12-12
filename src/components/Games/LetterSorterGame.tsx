@@ -16,11 +16,13 @@ import {
   type LetterSorterMode,
 } from '../../data/gamesData';
 import type { RecordGameInput, RecordGameOutcome } from '../../hooks/useGameStats';
+import type { RecordMistakeInput } from '../../hooks/useMistakes';
 import { GameSummary } from './GameSummary';
 import { QuestionCountSelector } from './QuestionCountSelector';
 
 interface LetterSorterGameProps {
   onCompleteRound: (input: RecordGameInput) => RecordGameOutcome;
+  onRecordMistake?: (input: RecordMistakeInput) => void;
   onBackToHub: () => void;
 }
 
@@ -36,6 +38,7 @@ function getComboMultiplier(streak: number): number {
 
 export const LetterSorterGame: React.FC<LetterSorterGameProps> = ({
   onCompleteRound,
+  onRecordMistake,
   onBackToHub,
 }) => {
   const [phase, setPhase] = useState<'select-mode' | 'playing' | 'summary'>('select-mode');
@@ -102,6 +105,19 @@ export const LetterSorterGame: React.FC<LetterSorterGameProps> = ({
         setStreak(0);
         const userBucket = activeMode.buckets.find((b) => b.id === bucketId);
         const correctBucket = activeMode.buckets.find((b) => b.id === currentCard.bucketId);
+        const qId = `${activeMode.id}:${currentCard.letter}`;
+
+        onRecordMistake?.({
+          gameId: 'letter-sorter',
+          questionId: qId,
+          modeId: activeMode.id,
+          prompt: `${currentCard.letter} (${currentCard.name})`,
+          context: `${activeMode.title} · مثال: ${currentCard.example}`,
+          userAnswer: userBucket?.label ?? bucketId,
+          correctAnswer: correctBucket?.label ?? currentCard.bucketId,
+          explanation: currentCard.explanation,
+          sourceRef: activeMode.sourceRef,
+        });
 
         setMistakes((prev) => [
           ...prev,
@@ -117,7 +133,7 @@ export const LetterSorterGame: React.FC<LetterSorterGameProps> = ({
         ]);
       }
     },
-    [activeMode, currentCard, phase, selectedBucketId, streak]
+    [activeMode, currentCard, onRecordMistake, phase, selectedBucketId, streak]
   );
 
   const handleNext = useCallback(() => {

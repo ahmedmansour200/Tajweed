@@ -16,11 +16,13 @@ import {
   type MaddHarakatQuestion,
 } from '../../data/gamesData';
 import type { RecordGameInput, RecordGameOutcome } from '../../hooks/useGameStats';
+import type { RecordMistakeInput } from '../../hooks/useMistakes';
 import { GameSummary } from './GameSummary';
 import { QuestionCountSelector } from './QuestionCountSelector';
 
 interface MaddHarakatGameProps {
   onCompleteRound: (input: RecordGameInput) => RecordGameOutcome;
+  onRecordMistake?: (input: RecordMistakeInput) => void;
   onBackToHub: () => void;
 }
 
@@ -28,6 +30,7 @@ const DEFAULT_ROUND_SIZE = 10;
 
 export const MaddHarakatGame: React.FC<MaddHarakatGameProps> = ({
   onCompleteRound,
+  onRecordMistake,
   onBackToHub,
 }) => {
   const [phase, setPhase] = useState<'setup' | 'playing' | 'summary'>('setup');
@@ -81,6 +84,18 @@ export const MaddHarakatGame: React.FC<MaddHarakatGameProps> = ({
         setXpEarned((x) => x + 15 + streakBonus);
       } else {
         setStreak(0);
+        const explanationText = `${currentQ.maddType} (${currentQ.ruling}) — ${currentQ.explanation}`;
+        onRecordMistake?.({
+          gameId: 'madd-harakat',
+          questionId: currentQ.id,
+          prompt: currentQ.word,
+          promptIsQuran: true,
+          context: `${currentQ.context} · ${currentQ.surahRef}`,
+          userAnswer: option,
+          correctAnswer: currentQ.correctOption,
+          explanation: explanationText,
+          sourceRef: currentQ.sourceRef,
+        });
         setMistakes((prev) => [
           ...prev,
           {
@@ -90,13 +105,13 @@ export const MaddHarakatGame: React.FC<MaddHarakatGameProps> = ({
             context: `${currentQ.context} · ${currentQ.surahRef}`,
             userAnswer: option,
             correctAnswer: currentQ.correctOption,
-            explanation: `${currentQ.maddType} (${currentQ.ruling}) — ${currentQ.explanation}`,
+            explanation: explanationText,
             sourceRef: currentQ.sourceRef,
           },
         ]);
       }
     },
-    [currentQ, phase, selectedOption, streak]
+    [currentQ, onRecordMistake, phase, selectedOption, streak]
   );
 
   const handleNext = useCallback(() => {

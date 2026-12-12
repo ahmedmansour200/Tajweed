@@ -11,6 +11,7 @@ export const ROUTES = {
   TOOL_FLASHCARDS: '/tools/flashcards',
   TOOL_COMPARISON: '/tools/comparison',
   GAMES: '/games',
+  GAMES_MISTAKES: '/games/mistakes',
 } as const;
 
 export type ToolId = 'letters' | 'madd' | 'flashcards' | 'comparison';
@@ -124,6 +125,16 @@ export function getRouteMeta(pathname: string): RouteMeta {
     return {
       title: `ساحة الألعاب والتحديات · ${APP_NAME}`,
       breadcrumb: 'ساحة الألعاب والتحديات',
+      isHome: false,
+      isChapter: false,
+      activeNavKey: ROUTES.GAMES,
+    };
+  }
+
+  if (pathname === ROUTES.GAMES_MISTAKES) {
+    return {
+      title: `أخطائي للمراجعة · ${APP_NAME}`,
+      breadcrumb: 'ساحة الألعاب / أخطائي',
       isHome: false,
       isChapter: false,
       activeNavKey: ROUTES.GAMES,

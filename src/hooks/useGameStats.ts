@@ -156,6 +156,23 @@ export function useGameStats() {
     return { isNewHighScore, isNewBestStreak };
   }, []);
 
+  const awardXp = useCallback((xpAmount: number) => {
+    const safeAmount = Math.max(0, Math.floor(xpAmount));
+    if (safeAmount === 0) return;
+    const prev = statsRef.current;
+    const next: GameStatsState = {
+      ...prev,
+      totalXp: prev.totalXp + safeAmount,
+    };
+    statsRef.current = next;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore storage access errors
+    }
+    setStats(next);
+  }, []);
+
   const resetStats = useCallback(() => {
     const empty = createEmptyStats();
     statsRef.current = empty;
@@ -173,6 +190,7 @@ export function useGameStats() {
     stats,
     rank,
     recordGameResult,
+    awardXp,
     resetStats,
   };
 }

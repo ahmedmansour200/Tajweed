@@ -17,11 +17,13 @@ import {
   type SpeedRuleQuestion,
 } from '../../data/gamesData';
 import type { RecordGameInput, RecordGameOutcome } from '../../hooks/useGameStats';
+import type { RecordMistakeInput } from '../../hooks/useMistakes';
 import { GameSummary } from './GameSummary';
 import { QuestionCountSelector } from './QuestionCountSelector';
 
 interface SpeedRuleGameProps {
   onCompleteRound: (input: RecordGameInput) => RecordGameOutcome;
+  onRecordMistake?: (input: RecordMistakeInput) => void;
   onBackToHub: () => void;
 }
 
@@ -42,6 +44,7 @@ function buildRound(count: number): PreparedQuestion[] {
 
 export const SpeedRuleGame: React.FC<SpeedRuleGameProps> = ({
   onCompleteRound,
+  onRecordMistake,
   onBackToHub,
 }) => {
   const [phase, setPhase] = useState<'setup' | 'playing' | 'summary'>('setup');
@@ -103,11 +106,23 @@ export const SpeedRuleGame: React.FC<SpeedRuleGameProps> = ({
         setXpEarned((x) => x + gainedXp);
       } else {
         setStreak(0);
+        const promptText = `${q.before}${q.target}${q.after}`;
+        onRecordMistake?.({
+          gameId: 'speed-rule',
+          questionId: q.id,
+          prompt: promptText,
+          promptIsQuran: true,
+          context: q.surahRef,
+          userAnswer: answer,
+          correctAnswer: q.correctRule,
+          explanation: q.explanation,
+          sourceRef: q.sourceRef,
+        });
         setMistakes((prev) => [
           ...prev,
           {
             id: q.id,
-            prompt: `${q.before}${q.target}${q.after}`,
+            prompt: promptText,
             promptIsQuran: true,
             context: q.surahRef,
             userAnswer: answer,
@@ -118,7 +133,7 @@ export const SpeedRuleGame: React.FC<SpeedRuleGameProps> = ({
         ]);
       }
     },
-    [currentItem, isTimed, phase, selectedAnswer, streak, timeLeft]
+    [currentItem, isTimed, onRecordMistake, phase, selectedAnswer, streak, timeLeft]
   );
 
   // Countdown timer when in timed mode

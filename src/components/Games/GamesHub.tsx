@@ -8,6 +8,7 @@ import {
   Flame,
   Gamepad2,
   Layers,
+  RotateCcw,
   Sparkles,
   Trophy,
   Zap,
@@ -19,6 +20,7 @@ import type {
   RecordGameInput,
   RecordGameOutcome,
 } from '../../hooks/useGameStats';
+import type { RecordMistakeInput, StoredMistake } from '../../hooks/useMistakes';
 import { PageLoader } from '../Layout/PageLoader';
 
 const SpeedRuleGame = lazy(() =>
@@ -33,13 +35,23 @@ const MaddHarakatGame = lazy(() =>
 const HafsTrapsGame = lazy(() =>
   import('./HafsTrapsGame').then((m) => ({ default: m.HafsTrapsGame }))
 );
+const MistakesReview = lazy(() =>
+  import('./MistakesReview').then((m) => ({ default: m.MistakesReview }))
+);
 
 interface GamesHubProps {
   activeGameId: GameId | null;
+  isMistakesView?: boolean;
   stats: GameStatsState;
   rank: PlayerRankInfo;
+  mistakes: StoredMistake[];
   onSelectGame: (gameId: GameId | null) => void;
+  onOpenMistakes: () => void;
   onRecordResult: (input: RecordGameInput) => RecordGameOutcome;
+  onRecordMistake: (input: RecordMistakeInput) => void;
+  onResolveMistake: (key: string) => void;
+  onClearMistakes: () => void;
+  onAwardXp: (amount: number) => void;
 }
 
 const GAME_ICON_MAP: Record<GameId, React.ReactNode> = {
@@ -51,11 +63,50 @@ const GAME_ICON_MAP: Record<GameId, React.ReactNode> = {
 
 export const GamesHub: React.FC<GamesHubProps> = ({
   activeGameId,
+  isMistakesView = false,
   stats,
   rank,
+  mistakes,
   onSelectGame,
+  onOpenMistakes,
   onRecordResult,
+  onRecordMistake,
+  onResolveMistake,
+  onClearMistakes,
+  onAwardXp,
 }) => {
+  if (isMistakesView) {
+    return (
+      <div className="space-y-5 max-w-4xl mx-auto">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => onSelectGame(null)}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] text-xs sm:text-sm font-semibold text-[var(--fg)] hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer min-h-[44px]"
+          >
+            <ArrowRight className="w-4 h-4" />
+            <span>العودة لساحة الألعاب</span>
+          </button>
+
+          <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-[var(--gold-soft)] text-[var(--gold)]">
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>{stats.totalXp} XP</span>
+          </span>
+        </div>
+
+        <Suspense fallback={<PageLoader label="جارٍ تحميل سجل الأخطاء..." />}>
+          <MistakesReview
+            mistakes={mistakes}
+            onResolveMistake={onResolveMistake}
+            onClearAll={onClearMistakes}
+            onAwardXp={onAwardXp}
+            onBackToHub={() => onSelectGame(null)}
+          />
+        </Suspense>
+      </div>
+    );
+  }
+
   if (activeGameId !== null) {
     const activeMeta = GAMES_META.find((g) => g.id === activeGameId);
     return (
@@ -91,24 +142,28 @@ export const GamesHub: React.FC<GamesHubProps> = ({
           {activeGameId === 'speed-rule' && (
             <SpeedRuleGame
               onCompleteRound={onRecordResult}
+              onRecordMistake={onRecordMistake}
               onBackToHub={() => onSelectGame(null)}
             />
           )}
           {activeGameId === 'letter-sorter' && (
             <LetterSorterGame
               onCompleteRound={onRecordResult}
+              onRecordMistake={onRecordMistake}
               onBackToHub={() => onSelectGame(null)}
             />
           )}
           {activeGameId === 'madd-harakat' && (
             <MaddHarakatGame
               onCompleteRound={onRecordResult}
+              onRecordMistake={onRecordMistake}
               onBackToHub={() => onSelectGame(null)}
             />
           )}
           {activeGameId === 'hafs-traps' && (
             <HafsTrapsGame
               onCompleteRound={onRecordResult}
+              onRecordMistake={onRecordMistake}
               onBackToHub={() => onSelectGame(null)}
             />
           )}
@@ -184,6 +239,41 @@ export const GamesHub: React.FC<GamesHubProps> = ({
           </div>
         </div>
       </section>
+
+      {/* My Mistakes Entry Card */}
+      <button
+        type="button"
+        onClick={onOpenMistakes}
+        className="w-full bento-card p-4 sm:p-5 text-start hover:shadow-md hover:border-[var(--madd)]/40 transition-all cursor-pointer flex flex-wrap items-center justify-between gap-3 group"
+      >
+        <div className="flex items-center gap-3.5 min-w-0">
+          <div className="w-11 h-11 rounded-2xl t-madd grid place-items-center shrink-0">
+            <RotateCcw className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h2 className="font-bold text-base sm:text-lg text-[var(--fg)] group-hover:text-[var(--madd)]">
+                أخطائي للمراجعة
+              </h2>
+              {mistakes.length > 0 && (
+                <span className="text-xs font-bold px-2.5 py-0.5 rounded-full t-madd">
+                  {mistakes.length} بانتظار المراجعة
+                </span>
+              )}
+            </div>
+            <p className="text-xs sm:text-sm text-[var(--muted)] mt-0.5">
+              {mistakes.length > 0
+                ? 'أعد حل الأسئلة التي أخطأت فيها لإتقانها وإزالتها من القائمة.'
+                : 'سجلّك نظيف حاليًا — أي خطأ في الألعاب سيُحفظ هنا تلقائيًا.'}
+            </p>
+          </div>
+        </div>
+
+        <span className="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-[var(--madd)]">
+          <span>فتح السجل</span>
+          <ArrowLeft className="w-4 h-4" />
+        </span>
+      </button>
 
       {/* 2x2 Bento Grid of the 4 Games */}
       <section aria-label="الألعاب المتاحة" className="grid grid-cols-1 md:grid-cols-2 gap-4">

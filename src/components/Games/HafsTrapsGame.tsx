@@ -19,11 +19,13 @@ import {
   type HafsTrapQuestion,
 } from '../../data/gamesData';
 import type { RecordGameInput, RecordGameOutcome } from '../../hooks/useGameStats';
+import type { RecordMistakeInput } from '../../hooks/useMistakes';
 import { GameSummary } from './GameSummary';
 import { QuestionCountSelector } from './QuestionCountSelector';
 
 interface HafsTrapsGameProps {
   onCompleteRound: (input: RecordGameInput) => RecordGameOutcome;
+  onRecordMistake?: (input: RecordMistakeInput) => void;
   onBackToHub: () => void;
 }
 
@@ -43,6 +45,7 @@ function buildTrapRound(count: number): PreparedTrap[] {
 
 export const HafsTrapsGame: React.FC<HafsTrapsGameProps> = ({
   onCompleteRound,
+  onRecordMistake,
   onBackToHub,
 }) => {
   const [phase, setPhase] = useState<'setup' | 'playing' | 'summary'>('setup');
@@ -97,13 +100,25 @@ export const HafsTrapsGame: React.FC<HafsTrapsGameProps> = ({
         setXpEarned((x) => x + 20 + streakBonus);
       } else {
         setStreak(0);
+        const ctx = [q.category, q.highlightWord, q.surahRef].filter(Boolean).join(' · ');
+        onRecordMistake?.({
+          gameId: 'hafs-traps',
+          questionId: q.id,
+          prompt: q.statement,
+          promptIsQuran: false,
+          context: ctx,
+          userAnswer: option,
+          correctAnswer: q.correctOption,
+          explanation: q.explanation,
+          sourceRef: q.sourceRef,
+        });
         setMistakes((prev) => [
           ...prev,
           {
             id: q.id,
             prompt: q.statement,
             promptIsQuran: false,
-            context: [q.category, q.highlightWord, q.surahRef].filter(Boolean).join(' · '),
+            context: ctx,
             userAnswer: option,
             correctAnswer: q.correctOption,
             explanation: q.explanation,
@@ -112,7 +127,7 @@ export const HafsTrapsGame: React.FC<HafsTrapsGameProps> = ({
         ]);
       }
     },
-    [currentItem, phase, selectedOption, streak]
+    [currentItem, onRecordMistake, phase, selectedOption, streak]
   );
 
   const handleNext = useCallback(() => {
