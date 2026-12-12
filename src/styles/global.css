@@ -9,6 +9,7 @@
   --line: #E5E7EB;
   --accent: #0F5C5C;
   --accent-soft: #E0F0EF;
+  --on-accent: #FFFFFF;
   --gold: #C4933F;
   --gold-soft: #FAF3E6;
 
@@ -42,6 +43,7 @@
   --line: #222D3A;
   --accent: #4FD1C5;
   --accent-soft: #132D2E;
+  --on-accent: #0B0F14;
   --gold: #E5B869;
   --gold-soft: #2B2314;
 
@@ -72,7 +74,7 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 76px;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
@@ -82,8 +84,26 @@ body {
   color: var(--fg);
   font-family: var(--font-body);
   line-height: 1.85;
-  overflow-x: hidden;
+  overflow-x: clip;
   transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+}
+
+.sidebar-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background-color: var(--line);
+  border-radius: 9999px;
 }
 
 .q {
@@ -234,11 +254,92 @@ body {
   border-color: var(--accent);
 }
 
+/* Interactive Games Feedback & Celebration Animations */
+@keyframes game-correct-pulse {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.015);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes game-wrong-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-5px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes game-pop-in {
+  0% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes game-confetti-float {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.7);
+  }
+  35% {
+    opacity: 1;
+    transform: translateY(-4px) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-18px) scale(0.85);
+  }
+}
+
+.animate-game-correct {
+  animation: game-correct-pulse 320ms ease-out;
+}
+
+.animate-game-wrong {
+  animation: game-wrong-shake 360ms ease-out;
+}
+
+.animate-game-pop {
+  animation: game-pop-in 280ms ease-out;
+}
+
+.game-confetti-dot {
+  animation: game-confetti-float 1.8s ease-out forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
   .flashcard-inner {
     transition: none;
+  }
+  .animate-game-correct,
+  .animate-game-wrong,
+  .animate-game-pop,
+  .game-confetti-dot {
+    animation: none !important;
+    transition: none !important;
   }
 }

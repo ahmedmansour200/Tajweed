@@ -1,6 +1,5 @@
-import { useMemo, useState } from 'react';
-import { ALL_CHAPTERS } from '../data/chapters';
-import type { ChapterBlock, RichTextSegment, SearchResult } from '../types/tajweed';
+import { useEffect, useMemo, useState } from 'react';
+import type { ChapterBlock, ChapterContent, RichTextSegment, SearchResult } from '../types/tajweed';
 
 function segmentsToText(segments?: RichTextSegment[]): string {
   if (!segments) return '';
@@ -26,10 +25,10 @@ interface SearchableEntry {
   normalized: string;
 }
 
-function buildSearchIndex(): SearchableEntry[] {
+function buildSearchIndex(chapters: ChapterContent[]): SearchableEntry[] {
   const entries: SearchableEntry[] = [];
 
-  for (const chapter of ALL_CHAPTERS) {
+  for (const chapter of chapters) {
     const base = {
       chapterId: chapter.meta.id,
       chapterTitle: chapter.meta.title,
@@ -90,19 +89,44 @@ function buildSearchIndex(): SearchableEntry[] {
   return entries;
 }
 
-const SEARCH_INDEX = buildSearchIndex();
+let cachedIndex: SearchableEntry[] | null = null;
+let indexPromise: Promise<SearchableEntry[]> | null = null;
 
-export function useSearch() {
+async function ensureSearchIndex(): Promise<SearchableEntry[]> {
+  if (cachedIndex) return cachedIndex;
+  if (!indexPromise) {
+    indexPromise = import('../data/chapters').then((mod) => {
+      cachedIndex = buildSearchIndex(mod.ALL_CHAPTERS);
+      return cachedIndex;
+    });
+  }
+  return indexPromise;
+}
+
+export function useSearch(enabled = true) {
   const [query, setQuery] = useState('');
+  const [index, setIndex] = useState<SearchableEntry[] | null>(() => cachedIndex);
+
+  useEffect(() => {
+    if (!enabled || index) return;
+    let active = true;
+    ensureSearchIndex().then((built) => {
+      if (active) setIndex(built);
+    });
+    return () => {
+      active = false;
+    };
+  }, [enabled, index]);
 
   const results = useMemo<SearchResult[]>(() => {
+    if (!index) return [];
     const norm = normalizeArabic(query);
     if (norm.length < 2) return [];
 
     const matched: SearchResult[] = [];
     const seenKeys = new Set<string>();
 
-    for (const entry of SEARCH_INDEX) {
+    for (const entry of index) {
       if (entry.normalized.includes(norm)) {
         const key = `${entry.chapterId}:${entry.matchTitle}`;
         if (seenKeys.has(key)) continue;
@@ -125,7 +149,7 @@ export function useSearch() {
     }
 
     return matched;
-  }, [query]);
+  }, [index, query]);
 
-  return { query, setQuery, results };
+  return { query, setQuery, results, isIndexing: enabled && !index };
 }

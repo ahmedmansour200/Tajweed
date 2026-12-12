@@ -63,7 +63,7 @@ export const ChapterView: React.FC<ChapterViewProps> = ({
         <button
           type="button"
           onClick={onExitFocusMode}
-          className="fixed bottom-5 start-5 z-50 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[var(--accent)] text-white dark:text-[#0B0F14] shadow-lg text-sm font-bold cursor-pointer hover:opacity-95"
+          className="fixed bottom-5 start-5 z-50 inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[var(--accent)] text-[var(--on-accent)] shadow-lg text-sm font-bold cursor-pointer hover:opacity-95"
         >
           <Minimize2 className="w-4 h-4" />
           <span>إنهاء وضع التركيز</span>
@@ -287,7 +287,7 @@ export const ChapterView: React.FC<ChapterViewProps> = ({
             className={`inline-flex items-center gap-2 px-6 py-3 rounded-2xl border text-sm sm:text-base font-bold cursor-pointer transition-colors ${
               isCompleted
                 ? 't-idgham border-[var(--idgham)]/40'
-                : 'bg-[var(--accent)] border-[var(--accent)] text-white dark:text-[#0B0F14]'
+                : 'bg-[var(--accent)] border-[var(--accent)] text-[var(--on-accent)]'
             }`}
           >
             <CheckCircle2 className="w-5 h-5" />

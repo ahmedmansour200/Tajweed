@@ -1,11 +1,12 @@
 import React, { useEffect, useRef } from 'react';
 import { BookOpen, Search, X } from 'lucide-react';
 import { useSearch } from '../../hooks/useSearch';
+import { chapterPath } from '../../routes';
 
 interface SearchModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onNavigate: (chapterId: string) => void;
+  onNavigate: (path: string) => void;
 }
 
 export const SearchModal: React.FC<SearchModalProps> = ({
@@ -13,7 +14,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   onClose,
   onNavigate,
 }) => {
-  const { query, setQuery, results } = useSearch();
+  const { query, setQuery, results, isIndexing } = useSearch(isOpen);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -67,7 +68,11 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         </div>
 
         <div className="max-h-[60vh] overflow-y-auto p-2">
-          {query.trim().length < 2 ? (
+          {isIndexing ? (
+            <div className="py-10 text-center text-sm text-[var(--muted)]">
+              جارٍ تجهيز فهرس البحث...
+            </div>
+          ) : query.trim().length < 2 ? (
             <div className="py-10 text-center text-sm text-[var(--muted)]">
               اكتب حرفين على الأقل للبحث الفوري في جميع الأبواب الستة عشر.
             </div>
@@ -82,7 +87,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                   key={`${res.chapterId}-${idx}`}
                   type="button"
                   onClick={() => {
-                    onNavigate(res.chapterId);
+                    onNavigate(chapterPath(res.chapterId));
                     onClose();
                   }}
                   className="w-full text-start p-3 rounded-xl hover:bg-[var(--accent-soft)] transition-colors cursor-pointer flex items-start gap-3"

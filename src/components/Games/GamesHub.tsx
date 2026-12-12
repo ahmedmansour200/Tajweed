@@ -1,0 +1,245 @@
+import React, { Suspense, lazy } from 'react';
+import {
+  AlertTriangle,
+  ArrowLeft,
+  ArrowRight,
+  AudioWaveform,
+  Award,
+  Flame,
+  Gamepad2,
+  Layers,
+  Sparkles,
+  Trophy,
+  Zap,
+} from 'lucide-react';
+import { GAMES_META, type GameId } from '../../data/gamesMeta';
+import type {
+  GameStatsState,
+  PlayerRankInfo,
+  RecordGameInput,
+  RecordGameOutcome,
+} from '../../hooks/useGameStats';
+import { PageLoader } from '../Layout/PageLoader';
+
+const SpeedRuleGame = lazy(() =>
+  import('./SpeedRuleGame').then((m) => ({ default: m.SpeedRuleGame }))
+);
+const LetterSorterGame = lazy(() =>
+  import('./LetterSorterGame').then((m) => ({ default: m.LetterSorterGame }))
+);
+const MaddHarakatGame = lazy(() =>
+  import('./MaddHarakatGame').then((m) => ({ default: m.MaddHarakatGame }))
+);
+const HafsTrapsGame = lazy(() =>
+  import('./HafsTrapsGame').then((m) => ({ default: m.HafsTrapsGame }))
+);
+
+interface GamesHubProps {
+  activeGameId: GameId | null;
+  stats: GameStatsState;
+  rank: PlayerRankInfo;
+  onSelectGame: (gameId: GameId | null) => void;
+  onRecordResult: (input: RecordGameInput) => RecordGameOutcome;
+}
+
+const GAME_ICON_MAP: Record<GameId, React.ReactNode> = {
+  'speed-rule': <Zap className="w-5 h-5" />,
+  'letter-sorter': <Layers className="w-5 h-5" />,
+  'madd-harakat': <AudioWaveform className="w-5 h-5" />,
+  'hafs-traps': <AlertTriangle className="w-5 h-5" />,
+};
+
+export const GamesHub: React.FC<GamesHubProps> = ({
+  activeGameId,
+  stats,
+  rank,
+  onSelectGame,
+  onRecordResult,
+}) => {
+  if (activeGameId !== null) {
+    const activeMeta = GAMES_META.find((g) => g.id === activeGameId);
+    return (
+      <div className="space-y-5 max-w-4xl mx-auto">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={() => onSelectGame(null)}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] text-xs sm:text-sm font-semibold text-[var(--fg)] hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer"
+          >
+            <ArrowRight className="w-4 h-4" />
+            <span>العودة لساحة الألعاب</span>
+          </button>
+
+          <div className="flex items-center gap-2">
+            {activeMeta && (
+              <span className="hidden sm:inline-block text-xs font-bold text-[var(--muted)]">
+                {activeMeta.title}
+              </span>
+            )}
+            <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-[var(--gold-soft)] text-[var(--gold)]">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>{stats.totalXp} XP</span>
+            </span>
+            <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full t-iqlab">
+              <Flame className="w-3.5 h-3.5" />
+              <span>{stats.bestStreak}</span>
+            </span>
+          </div>
+        </div>
+
+        <Suspense fallback={<PageLoader label="جارٍ تجهيز اللعبة..." />}>
+          {activeGameId === 'speed-rule' && (
+            <SpeedRuleGame
+              onCompleteRound={onRecordResult}
+              onBackToHub={() => onSelectGame(null)}
+            />
+          )}
+          {activeGameId === 'letter-sorter' && (
+            <LetterSorterGame
+              onCompleteRound={onRecordResult}
+              onBackToHub={() => onSelectGame(null)}
+            />
+          )}
+          {activeGameId === 'madd-harakat' && (
+            <MaddHarakatGame
+              onCompleteRound={onRecordResult}
+              onBackToHub={() => onSelectGame(null)}
+            />
+          )}
+          {activeGameId === 'hafs-traps' && (
+            <HafsTrapsGame
+              onCompleteRound={onRecordResult}
+              onBackToHub={() => onSelectGame(null)}
+            />
+          )}
+        </Suspense>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-6 max-w-4xl mx-auto">
+      <header>
+        <span className="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">
+          <Gamepad2 className="w-3.5 h-3.5" />
+          <span>ساحة الألعاب والتحديات</span>
+        </span>
+        <h1 className="font-display text-3xl sm:text-4xl font-bold text-[var(--fg)] mt-3">
+          تدرب على أحكام التجويد بالتحدي واللعب
+        </h1>
+        <p className="text-sm sm:text-base text-[var(--muted)] mt-1">
+          أربعة تحديات تفاعلية مستخلصة بدقة من كتاب «غاية المريد» برواية حفص عن عاصم، مع شرح فوري بعد كل سؤال ومراجعة للأخطاء.
+        </p>
+      </header>
+
+      {/* Player Stats Bento Bar */}
+      <section
+        aria-label="إحصائيات اللاعب"
+        className="grid grid-cols-2 sm:grid-cols-4 gap-3"
+      >
+        <div className="bento-card p-4 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-[var(--gold-soft)] text-[var(--gold)] grid place-items-center shrink-0">
+            <Sparkles className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <div className="text-xs text-[var(--muted)]">إجمالي النقاط</div>
+            <div className="text-xl font-bold text-[var(--fg)] truncate">
+              {stats.totalXp} <span className="text-xs text-[var(--gold)]">XP</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="bento-card p-4 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl t-iqlab grid place-items-center shrink-0">
+            <Flame className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <div className="text-xs text-[var(--muted)]">أطول سلسلة 🔥</div>
+            <div className="text-xl font-bold text-[var(--fg)]">{stats.bestStreak}</div>
+          </div>
+        </div>
+
+        <div className="bento-card p-4 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] grid place-items-center shrink-0">
+            <Trophy className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <div className="text-xs text-[var(--muted)]">الجولات المكتملة</div>
+            <div className="text-xl font-bold text-[var(--fg)]">{stats.gamesPlayed}</div>
+          </div>
+        </div>
+
+        <div className="bento-card p-4 flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl t-idgham grid place-items-center shrink-0">
+            <Award className="w-5 h-5" />
+          </div>
+          <div className="min-w-0">
+            <div className="text-xs text-[var(--muted)]">المستوى الحالي</div>
+            <div className="text-sm font-bold text-[var(--fg)] truncate">{rank.title}</div>
+            {rank.nextXp !== null && (
+              <div className="text-[11px] text-[var(--muted)]">
+                التالي: {rank.nextXp} XP
+              </div>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* 2x2 Bento Grid of the 4 Games */}
+      <section aria-label="الألعاب المتاحة" className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {GAMES_META.map((game) => {
+          const rec = stats.perGame[game.id];
+          return (
+            <button
+              key={game.id}
+              type="button"
+              onClick={() => onSelectGame(game.id)}
+              className="bento-card p-5 sm:p-6 text-start hover:shadow-md hover:border-[var(--accent)]/50 transition-all cursor-pointer flex flex-col justify-between gap-5 group"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2 mb-3">
+                  <div className={`w-11 h-11 rounded-2xl t-${game.variant} grid place-items-center`}>
+                    {GAME_ICON_MAP[game.id]}
+                  </div>
+                  <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-[var(--bg)] border border-[var(--line)] text-[var(--muted)]">
+                    {game.questionCountLabel}
+                  </span>
+                </div>
+
+                <span className={`inline-block text-[11px] font-bold px-2.5 py-0.5 rounded-full t-${game.variant}`}>
+                  {game.badge}
+                </span>
+
+                <h2 className="font-bold text-lg sm:text-xl text-[var(--fg)] group-hover:text-[var(--accent)] mt-2.5">
+                  {game.title}
+                </h2>
+                <p className="text-xs sm:text-sm text-[var(--muted)] mt-1 leading-relaxed">
+                  {game.subtitle}
+                </p>
+              </div>
+
+              <div className="pt-3 border-t border-[var(--line)] flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-3 text-xs text-[var(--muted)]">
+                  <span>
+                    أعلى نتيجة: <strong className="text-[var(--fg)]">{rec.highScore}</strong>
+                  </span>
+                  <span>
+                    الدقة: <strong className="text-[var(--fg)]">{rec.bestAccuracy}%</strong>
+                  </span>
+                  <span>
+                    جولات: <strong className="text-[var(--fg)]">{rec.gamesPlayed}</strong>
+                  </span>
+                </div>
+
+                <span className="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-[var(--accent)]">
+                  <span>ابدأ التحدي</span>
+                  <ArrowLeft className="w-4 h-4" />
+                </span>
+              </div>
+            </button>
+          );
+        })}
+      </section>
+    </div>
+  );
+};

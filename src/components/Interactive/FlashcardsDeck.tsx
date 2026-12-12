@@ -95,7 +95,7 @@ export const FlashcardsDeck: React.FC = () => {
         <button
           type="button"
           onClick={() => setFlipped((prev) => !prev)}
-          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--accent)] text-white dark:text-[#0B0F14] text-sm font-semibold cursor-pointer min-h-[42px]"
+          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--accent)] text-[var(--on-accent)] text-sm font-semibold cursor-pointer min-h-[42px]"
         >
           <RotateCw className="w-4 h-4" />
           <span>{flipped ? 'إخفاء الإجابة' : 'إظهار الإجابة'}</span>

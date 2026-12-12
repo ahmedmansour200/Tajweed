@@ -172,5 +172,10 @@ export const CHAPTERS_INDEX: ChapterMeta[] = [
   },
 ];
 
+export const CHAPTERS_META_BY_ID: Record<string, ChapterMeta> = Object.fromEntries(
+  CHAPTERS_INDEX.map((ch) => [ch.id, ch])
+);
+
 export const HOME_ROUTE_ID = 'home';
 export const TOOLS_ROUTE_ID = 'tools';
+export const GAMES_ROUTE_ID = 'games';
