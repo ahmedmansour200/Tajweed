@@ -10,18 +10,29 @@ const DISMISS_KEY = 'miftah-pwa-install-dismissed-v1';
 function checkStandalone(): boolean {
   if (typeof window === 'undefined') return false;
   const nav = window.navigator as Navigator & { standalone?: boolean };
-  return (
-    window.matchMedia('(display-mode: standalone)').matches ||
-    nav.standalone === true
-  );
+  const isMediaStandalone =
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(display-mode: standalone)').matches;
+  return isMediaStandalone || nav.standalone === true;
 }
 
 function checkIosSafari(): boolean {
   if (typeof window === 'undefined') return false;
-  const ua = window.navigator.userAgent;
-  const isIos = /iPad|iPhone|iPod/.test(ua) && !('MSStream' in window);
-  const isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
-  return isIos && isSafari;
+  const ua = window.navigator.userAgent || '';
+  const maxTouchPoints = window.navigator.maxTouchPoints ?? 0;
+
+  const isLegacyIos =
+    /iPad|iPhone|iPod/i.test(ua) && !('MSStream' in window);
+  const isIpadOsDesktopUa = /Macintosh/i.test(ua) && maxTouchPoints > 1;
+  if (!isLegacyIos && !isIpadOsDesktopUa) return false;
+
+  const isOtherBrowserOrWebview =
+    /CriOS|FxiOS|EdgiOS|OPiOS|OPT|DuckDuckGo|GSA|FBAN|FBAV|Instagram|Line\/|MicroMessenger|Twitter|Snapchat/i.test(
+      ua
+    );
+  if (isOtherBrowserOrWebview) return false;
+
+  return /Version\//i.test(ua) && /Safari\//i.test(ua);
 }
 
 function readDismissed(): boolean {
