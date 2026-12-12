@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type { ExampleTableData, RuleVariant } from '../types/tajweed';
 
 interface ExampleTableProps {
@@ -12,12 +12,31 @@ export const ExampleTable: React.FC<ExampleTableProps> = ({
   variant,
   solo,
 }) => {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [hasOverflow, setHasOverflow] = useState(false);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const check = () => setHasOverflow(el.scrollWidth > el.clientWidth + 2);
+    check();
+    window.addEventListener('resize', check);
+    return () => window.removeEventListener('resize', check);
+  }, [data]);
+
   return (
     <div className={solo ? 'mt-4' : ''}>
-      {data.title && (
-        <h4 className="text-sm font-bold mb-2 text-[var(--fg)]">{data.title}</h4>
-      )}
-      <div className="table-scroll">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+        {data.title && (
+          <h4 className="text-sm font-bold text-[var(--fg)]">{data.title}</h4>
+        )}
+        {hasOverflow && (
+          <span className="text-[11px] font-semibold text-[var(--accent)] sm:hidden">
+            اسحب الجدول أفقيًا ←
+          </span>
+        )}
+      </div>
+      <div ref={scrollRef} className="table-scroll">
         <table>
           <thead>
             <tr>

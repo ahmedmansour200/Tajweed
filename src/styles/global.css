@@ -188,6 +188,7 @@ body {
   border-radius: 0.75rem;
   background-color: var(--surface);
   max-width: 100%;
+  position: relative;
 }
 
 .table-scroll table {
@@ -211,6 +212,50 @@ body {
   font-weight: 600;
   background-color: var(--bg);
   white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .table-scroll table {
+    min-width: 100%;
+  }
+
+  .table-scroll th,
+  .table-scroll td {
+    padding: 7px 8px;
+    font-size: 0.8125rem;
+  }
+
+  .table-scroll th {
+    font-size: 0.75rem;
+    white-space: normal;
+    line-height: 1.35;
+  }
+
+  .table-scroll td .q {
+    font-size: 1.08em;
+    line-height: 1.6;
+  }
+}
+
+/* Section Anchor Scroll Margin & Highlight (Issue #3) */
+.chapter-view [id] {
+  scroll-margin-top: 76px;
+}
+
+@keyframes sectionHighlightPulse {
+  0% {
+    box-shadow: 0 0 0 3px var(--accent);
+  }
+  70% {
+    box-shadow: 0 0 0 3px var(--accent);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+.section-highlight {
+  animation: sectionHighlightPulse 2s ease-out;
 }
 
 .table-scroll tr:last-child td {

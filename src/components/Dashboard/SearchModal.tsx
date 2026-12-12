@@ -87,7 +87,10 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                   key={`${res.chapterId}-${idx}`}
                   type="button"
                   onClick={() => {
-                    onNavigate(chapterPath(res.chapterId));
+                    const target = res.sectionId
+                      ? `${chapterPath(res.chapterId)}#${res.sectionId}`
+                      : chapterPath(res.chapterId);
+                    onNavigate(target);
                     onClose();
                   }}
                   className="w-full text-start p-3 rounded-xl hover:bg-[var(--accent-soft)] transition-colors cursor-pointer flex items-start gap-3"

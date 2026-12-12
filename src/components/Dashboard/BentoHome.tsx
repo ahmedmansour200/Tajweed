@@ -37,12 +37,12 @@ const QUICK_GAME_ICONS: Record<GameId, React.ReactNode> = {
 };
 
 const QUICK_RULE_PILLS = [
-  { label: 'إظهار', className: 't-izhar', to: chapterPath('noon') },
-  { label: 'إدغام', className: 't-idgham', to: chapterPath('noon') },
-  { label: 'إقلاب', className: 't-iqlab', to: chapterPath('noon') },
-  { label: 'إخفاء', className: 't-ikhfa', to: chapterPath('noon') },
-  { label: 'مدود', className: 't-madd', to: chapterPath('madd') },
-  { label: 'قلقلة', className: 't-qalqalah', to: chapterPath('sifat') },
+  { label: 'إظهار', className: 't-izhar', to: `${chapterPath('noon')}#izhar` },
+  { label: 'إدغام', className: 't-idgham', to: `${chapterPath('noon')}#idgham` },
+  { label: 'إقلاب', className: 't-iqlab', to: `${chapterPath('noon')}#iqlab` },
+  { label: 'إخفاء', className: 't-ikhfa', to: `${chapterPath('noon')}#ikhfa` },
+  { label: 'مدود', className: 't-madd', to: `${chapterPath('madd')}#madd-farie` },
+  { label: 'قلقلة', className: 't-qalqalah', to: `${chapterPath('sifat')}#qalqalah` },
 ];
 
 export const BentoHome: React.FC<BentoHomeProps> = React.memo(

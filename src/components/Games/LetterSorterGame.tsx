@@ -187,7 +187,7 @@ export const LetterSorterGame: React.FC<LetterSorterGameProps> = ({
             </div>
             <div>
               <span className="text-xs font-bold px-2.5 py-0.5 rounded-full t-idgham">
-                حتى ٢٩ حرفًا · يدعم اختصارات ١–٥ على لوحة المفاتيح
+                حتى ٢٨ حرفًا · يدعم اختصارات ١–٥ على لوحة المفاتيح
               </span>
               <h2 className="font-display text-2xl sm:text-3xl font-bold text-[var(--fg)] mt-1.5">
                 صنّف الحرف

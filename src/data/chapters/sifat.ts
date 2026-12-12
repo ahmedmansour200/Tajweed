@@ -72,6 +72,18 @@ export const sifatChapter: ChapterContent = {
             ],
           },
         ],
+        notes: [
+          {
+            segments: [
+              { type: 'bold', content: 'تنبيه على مجموع الحروف (٣١ حرفًا):' },
+              {
+                type: 'text',
+                content:
+                  ' مجموع كل زوج من الصفات المتضادة يساوي ٣١ حرفًا لا ٢٨؛ لأن علماء التجويد في باب المخارج والصفات يعدّون حروف المد الثلاثة (الألف، الواو المدية، الياء المدية) مستقلةً عن الحروف الثمانية والعشرين (٢٨ + ٣ = ٣١).',
+              },
+            ],
+          },
+        ],
       },
     },
     {
@@ -87,6 +99,7 @@ export const sifatChapter: ChapterContent = {
             segments: [{ type: 'text', content: 'صوت زائد يشبه صوت الطائر في (ص، ز، س).' }],
           },
           {
+            id: 'qalqalah',
             term: '٢. القلقلة',
             segments: [
               {

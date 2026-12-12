@@ -71,7 +71,7 @@ export const RuleCard: React.FC<RuleCardProps> = ({
           <dl className="rule-dl">
             {rule.definitions.map((def, idx) => (
               <React.Fragment key={idx}>
-                <dt>{def.term}</dt>
+                <dt id={def.id}>{def.term}</dt>
                 <dd className="leading-relaxed">
                   <RichText segments={def.segments} />
                 </dd>

@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import {
   ArrowLeft,
   ArrowRight,
@@ -38,6 +39,27 @@ export const ChapterView: React.FC<ChapterViewProps> = ({
   onNavigate,
 }) => {
   const { meta, lead, toc, blocks } = chapter;
+  const location = useLocation();
+
+  useEffect(() => {
+    const rawHash = location.hash.replace(/^#/, '');
+    if (!rawHash) return;
+
+    const timer = window.setTimeout(() => {
+      const el = document.getElementById(rawHash);
+      if (!el) return;
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      const highlightTarget = el.closest('article') ?? el;
+      highlightTarget.classList.remove('section-highlight');
+      void highlightTarget.offsetWidth;
+      highlightTarget.classList.add('section-highlight');
+      window.setTimeout(() => {
+        highlightTarget.classList.remove('section-highlight');
+      }, 2100);
+    }, 80);
+
+    return () => window.clearTimeout(timer);
+  }, [chapter.meta.id, location.hash]);
 
   const currentIndex = CHAPTERS_INDEX.findIndex((c) => c.id === meta.id);
   const prevChapter = currentIndex > 0 ? CHAPTERS_INDEX[currentIndex - 1] : null;

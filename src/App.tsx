@@ -70,8 +70,10 @@ export const App: React.FC = () => {
     if (routeMeta.isHome && isFocusMode) {
       exitFocusMode();
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [location.pathname, routeMeta.isHome, isFocusMode, exitFocusMode]);
+    if (!location.hash) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, [location.pathname, location.hash, routeMeta.isHome, isFocusMode, exitFocusMode]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import type { ComparisonRowData } from '../types/tajweed';
 
 interface ComparisonTableProps {
@@ -6,8 +6,26 @@ interface ComparisonTableProps {
 }
 
 export const ComparisonTable: React.FC<ComparisonTableProps> = ({ rows }) => {
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [hasOverflow, setHasOverflow] = useState(false);
+
+  useEffect(() => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const check = () => setHasOverflow(el.scrollWidth > el.clientWidth + 2);
+    check();
+    window.addEventListener('resize', check);
+    return () => window.removeEventListener('resize', check);
+  }, [rows]);
+
   return (
-    <div className="table-scroll mt-3">
+    <div className="mt-3">
+      {hasOverflow && (
+        <div className="text-[11px] font-semibold text-[var(--accent)] mb-1.5 sm:hidden">
+          اسحب الجدول أفقيًا ←
+        </div>
+      )}
+      <div ref={scrollRef} className="table-scroll">
       <table>
         <thead>
           <tr>
@@ -38,6 +56,7 @@ export const ComparisonTable: React.FC<ComparisonTableProps> = ({ rows }) => {
           ))}
         </tbody>
       </table>
+      </div>
     </div>
   );
 };

@@ -45,6 +45,7 @@ export interface RichTextSegment {
 }
 
 export interface DefinitionRow {
+  id?: string;
   term: string;
   segments: RichTextSegment[];
 }
@@ -208,4 +209,5 @@ export interface SearchResult {
   chapterNumber: number;
   matchTitle: string;
   snippet: string;
+  sectionId?: string;
 }

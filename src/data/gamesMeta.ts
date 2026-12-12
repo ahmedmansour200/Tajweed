@@ -29,7 +29,7 @@ export const GAMES_META: GameMeta[] = [
     subtitle: 'اختر الموضع أو الحكم الصحيح للحرف في ٤ مسارات: النون الساكنة، لام التعريف، التفخيم والترقيق، والصفات.',
     badge: '٤ مسارات · نظام مضاعفة النقاط',
     variant: 'idgham',
-    questionCountLabel: 'حتى ٢٩ حرفًا',
+    questionCountLabel: 'حتى ٢٨ حرفًا',
   },
   {
     id: 'madd-harakat',

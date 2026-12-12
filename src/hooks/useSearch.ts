@@ -23,6 +23,7 @@ interface SearchableEntry {
   matchTitle: string;
   rawText: string;
   normalized: string;
+  sectionId?: string;
 }
 
 function buildSearchIndex(chapters: ChapterContent[]): SearchableEntry[] {
@@ -59,6 +60,7 @@ function buildSearchIndex(chapters: ChapterContent[]): SearchableEntry[] {
           matchTitle: block.rule.title,
           rawText: text,
           normalized: normalizeArabic(text),
+          sectionId: block.rule.id,
         });
       } else if (block.type === 'definitions') {
         for (const item of block.items) {
@@ -143,6 +145,7 @@ export function useSearch(enabled = true) {
           chapterNumber: entry.chapterNumber,
           matchTitle: entry.matchTitle,
           snippet,
+          sectionId: entry.sectionId,
         });
       }
       if (matched.length >= 10) break;
