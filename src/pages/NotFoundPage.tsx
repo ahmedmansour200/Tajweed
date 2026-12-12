@@ -13,7 +13,7 @@ export const NotFoundPage: React.FC<NotFoundPageProps> = ({ onOpenSearch }) => {
   return (
     <section
       aria-label="صفحة غير موجودة"
-      className="max-w-2xl mx-auto bento-card p-7 sm:p-10 text-center space-y-6 animate-game-pop"
+      className="max-w-2xl mx-auto bento-card p-7 sm:p-10 text-center space-y-6"
     >
       <div className="w-16 h-16 mx-auto rounded-2xl t-madd grid place-items-center">
         <Compass className="w-8 h-8" />

@@ -20,6 +20,7 @@ import {
 } from '../../data/gamesData';
 import { GAMES_META_BY_ID, type GameId } from '../../data/gamesMeta';
 import type { StoredMistake } from '../../hooks/useMistakes';
+import { ARABIC_NOUNS, formatArabicCount } from '../../utils/arabicPlural';
 
 interface MistakesReviewProps {
   mistakes: StoredMistake[];
@@ -302,7 +303,7 @@ export const MistakesReview: React.FC<MistakesReviewProps> = ({
           انتهت جولة مراجعة الأخطاء
         </h2>
         <p className="text-sm sm:text-base text-[var(--muted)]">
-          أتقنت {resolvedCount} من أصل {reviewQueue.length} سؤالًا، واكتسبت +{sessionXp} XP.
+          أتقنت {resolvedCount} من أصل {formatArabicCount(reviewQueue.length, ARABIC_NOUNS.questionGenitive)}، واكتسبت +{sessionXp} XP.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
           <button

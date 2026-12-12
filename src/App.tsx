@@ -12,12 +12,12 @@ import { useMistakes } from './hooks/useMistakes';
 import { useProgress } from './hooks/useProgress';
 import { useTheme } from './hooks/useTheme';
 import { chapterPath, getRouteMeta, ROUTES } from './routes';
+import { GamesPage } from './pages/GamesPage';
+import { NotFoundPage } from './pages/NotFoundPage';
+import { ToolDetailPage } from './pages/ToolDetailPage';
+import { ToolsPage } from './pages/ToolsPage';
 
 const ChapterPage = lazy(() => import('./pages/ChapterPage'));
-const ToolsPage = lazy(() => import('./pages/ToolsPage'));
-const ToolDetailPage = lazy(() => import('./pages/ToolDetailPage'));
-const GamesPage = lazy(() => import('./pages/GamesPage'));
-const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
 const SearchModal = lazy(() =>
   import('./components/Dashboard/SearchModal').then((m) => ({
     default: m.SearchModal,

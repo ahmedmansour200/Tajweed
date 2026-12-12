@@ -331,17 +331,6 @@ body {
   }
 }
 
-@keyframes game-pop-in {
-  0% {
-    opacity: 0;
-    transform: scale(0.94);
-  }
-  100% {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
 @keyframes game-confetti-float {
   0% {
     opacity: 0;
@@ -365,10 +354,6 @@ body {
   animation: game-wrong-shake 360ms ease-out;
 }
 
-.animate-game-pop {
-  animation: game-pop-in 280ms ease-out;
-}
-
 .game-confetti-dot {
   animation: game-confetti-float 1.8s ease-out forwards;
 }
@@ -382,7 +367,6 @@ body {
   }
   .animate-game-correct,
   .animate-game-wrong,
-  .animate-game-pop,
   .game-confetti-dot {
     animation: none !important;
     transition: none !important;

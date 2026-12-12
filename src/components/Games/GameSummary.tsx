@@ -12,6 +12,12 @@ import {
 } from 'lucide-react';
 import type { GameMistake } from '../../data/gamesData';
 
+export interface ScoreBreakdownItem {
+  label: string;
+  points: number;
+  xp: number;
+}
+
 interface GameSummaryProps {
   gameTitle: string;
   correctCount: number;
@@ -19,6 +25,7 @@ interface GameSummaryProps {
   score: number;
   xpEarned: number;
   maxStreak: number;
+  scoreBreakdown?: ScoreBreakdownItem[];
   xpFormula?: string;
   isNewHighScore: boolean;
   isNewBestStreak: boolean;
@@ -35,6 +42,7 @@ export const GameSummary: React.FC<GameSummaryProps> = ({
   score,
   xpEarned,
   maxStreak,
+  scoreBreakdown,
   xpFormula,
   isNewHighScore,
   isNewBestStreak,
@@ -53,7 +61,7 @@ export const GameSummary: React.FC<GameSummaryProps> = ({
   else if (accuracy >= 60) praiseHeading = 'تقدم طيب، واصل المراجعة!';
 
   return (
-    <div className="space-y-6 animate-game-pop">
+    <div className="space-y-6">
       {/* Celebration Card */}
       <section className="bento-card p-6 sm:p-8 relative overflow-hidden text-center">
         {isSuccess && (
@@ -126,11 +134,39 @@ export const GameSummary: React.FC<GameSummaryProps> = ({
           </div>
         </div>
 
-        {xpFormula && (
-          <div className="mt-3 text-xs text-[var(--muted)] bg-[var(--bg)] border border-[var(--line)] rounded-xl px-3.5 py-2.5 leading-relaxed">
-            {xpFormula}
+        {(scoreBreakdown && scoreBreakdown.length > 0) || xpFormula ? (
+          <div className="mt-4 text-start bg-[var(--bg)] border border-[var(--line)] rounded-2xl p-4 space-y-2.5">
+            <div className="text-xs font-bold text-[var(--fg)]">
+              تفصيل احتساب النقاط و XP
+            </div>
+            {scoreBreakdown && scoreBreakdown.length > 0 && (
+              <div className="space-y-1.5 text-xs">
+                {scoreBreakdown.map((item) => (
+                  <div
+                    key={item.label}
+                    className="flex flex-wrap items-center justify-between gap-2 text-[var(--muted)]"
+                  >
+                    <span>{item.label}</span>
+                    <span className="font-bold text-[var(--fg)] tabular-nums">
+                      +{item.points} نقطة · +{item.xp} XP
+                    </span>
+                  </div>
+                ))}
+                <div className="pt-2 mt-1 border-t border-[var(--line)] flex flex-wrap items-center justify-between gap-2 font-bold text-[var(--fg)]">
+                  <span>المجموع</span>
+                  <span className="text-[var(--gold)] tabular-nums">
+                    {score} نقطة · +{xpEarned} XP
+                  </span>
+                </div>
+              </div>
+            )}
+            {xpFormula && (
+              <p className="text-[11px] text-[var(--muted)] leading-relaxed pt-1">
+                {xpFormula}
+              </p>
+            )}
           </div>
-        )}
+        ) : null}
 
         {/* Action Buttons */}
         <div className="flex flex-wrap items-center justify-center gap-3 mt-6">

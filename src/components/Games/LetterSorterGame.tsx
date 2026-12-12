@@ -17,7 +17,8 @@ import {
 } from '../../data/gamesData';
 import type { RecordGameInput, RecordGameOutcome } from '../../hooks/useGameStats';
 import type { RecordMistakeInput } from '../../hooks/useMistakes';
-import { GameSummary } from './GameSummary';
+import { ARABIC_NOUNS, formatArabicCount } from '../../utils/arabicPlural';
+import { GameSummary, type ScoreBreakdownItem } from './GameSummary';
 import { QuestionCountSelector } from './QuestionCountSelector';
 
 interface LetterSorterGameProps {
@@ -25,6 +26,7 @@ interface LetterSorterGameProps {
   onRecordMistake?: (input: RecordMistakeInput) => void;
   onBackToHub: () => void;
   onActiveRoundChange?: (inProgress: boolean) => void;
+  onRequestExit?: (action: () => void) => void;
 }
 
 const DEFAULT_ROUND_SIZE = 12;
@@ -42,6 +44,7 @@ export const LetterSorterGame: React.FC<LetterSorterGameProps> = ({
   onRecordMistake,
   onBackToHub,
   onActiveRoundChange,
+  onRequestExit,
 }) => {
   const [phase, setPhase] = useState<'select-mode' | 'playing' | 'summary'>('select-mode');
   const [questionCount, setQuestionCount] = useState<number>(DEFAULT_ROUND_SIZE);
@@ -51,6 +54,8 @@ export const LetterSorterGame: React.FC<LetterSorterGameProps> = ({
   const [selectedBucketId, setSelectedBucketId] = useState<string | null>(null);
   const [score, setScore] = useState(0);
   const [xpEarned, setXpEarned] = useState(0);
+  const [comboBonusPoints, setComboBonusPoints] = useState(0);
+  const [comboBonusXp, setComboBonusXp] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
   const [streak, setStreak] = useState(0);
   const [maxStreak, setMaxStreak] = useState(0);
@@ -82,6 +87,8 @@ export const LetterSorterGame: React.FC<LetterSorterGameProps> = ({
       setSelectedBucketId(null);
       setScore(0);
       setXpEarned(0);
+      setComboBonusPoints(0);
+      setComboBonusXp(0);
       setCorrectCount(0);
       setStreak(0);
       setMaxStreak(0);
@@ -112,6 +119,10 @@ export const LetterSorterGame: React.FC<LetterSorterGameProps> = ({
         setMaxStreak((m) => Math.max(m, nextStreak));
         setScore((s) => s + gainedScore);
         setXpEarned((x) => x + gainedXp);
+        if (multiplier > 1) {
+          setComboBonusPoints((p) => p + 50 * (multiplier - 1));
+          setComboBonusXp((x) => x + 10 * (multiplier - 1));
+        }
       } else {
         setStreak(0);
         const userBucket = activeMode.buckets.find((b) => b.id === bucketId);
@@ -206,7 +217,7 @@ export const LetterSorterGame: React.FC<LetterSorterGameProps> = ({
 
   if (phase === 'select-mode') {
     return (
-      <section className="space-y-4 animate-game-pop">
+      <section className="space-y-4">
         <div className="bento-card p-6 sm:p-7 space-y-5">
           <div className="flex items-start gap-3">
             <div className="w-12 h-12 rounded-2xl t-idgham grid place-items-center shrink-0">
@@ -248,7 +259,7 @@ export const LetterSorterGame: React.FC<LetterSorterGameProps> = ({
                     {mode.sourceRef}
                   </span>
                   <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[var(--bg)] border border-[var(--line)] text-[var(--muted)]">
-                    {mode.buckets.length} تصنيفات
+                    {formatArabicCount(mode.buckets.length, ARABIC_NOUNS.category)}
                   </span>
                 </div>
                 <h3 className="font-bold text-lg text-[var(--fg)] group-hover:text-[var(--accent)] mt-2">
@@ -283,6 +294,21 @@ export const LetterSorterGame: React.FC<LetterSorterGameProps> = ({
   }
 
   if (phase === 'summary' && activeMode) {
+    const scoreBreakdown: ScoreBreakdownItem[] = [
+      {
+        label: `إجابات صحيحة (${correctCount} × 50 نقطة / +10 XP)`,
+        points: correctCount * 50,
+        xp: correctCount * 10,
+      },
+    ];
+    if (comboBonusPoints > 0 || comboBonusXp > 0) {
+      scoreBreakdown.push({
+        label: 'مكافأة مضاعف السلسلة (×2 / ×3 / ×5)',
+        points: comboBonusPoints,
+        xp: comboBonusXp,
+      });
+    }
+
     return (
       <GameSummary
         gameTitle={`صنّف الحرف · ${activeMode.title}`}
@@ -291,6 +317,7 @@ export const LetterSorterGame: React.FC<LetterSorterGameProps> = ({
         score={score}
         xpEarned={xpEarned}
         maxStreak={maxStreak}
+        scoreBreakdown={scoreBreakdown}
         isNewHighScore={outcome.isNewHighScore}
         isNewBestStreak={outcome.isNewBestStreak}
         xpFormula="50 نقطة و +10 XP لكل إجابة صحيحة، وتُضرب في معامل السلسلة المتتالية (×2 من الإجابة 2، ×3 من الإجابة 4، ×5 من الإجابة 7 فأكثر)."
@@ -329,7 +356,10 @@ export const LetterSorterGame: React.FC<LetterSorterGameProps> = ({
             <span className="text-xs font-semibold text-[var(--fg)]">{activeMode.title}</span>
             <button
               type="button"
-              onClick={() => setPhase('select-mode')}
+              onClick={() => {
+                if (onRequestExit) onRequestExit(() => setPhase('select-mode'));
+                else setPhase('select-mode');
+              }}
               className="inline-flex items-center gap-1 text-xs text-[var(--muted)] hover:text-[var(--accent)] cursor-pointer"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />

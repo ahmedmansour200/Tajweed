@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -21,23 +21,12 @@ import type {
   RecordGameOutcome,
 } from '../../hooks/useGameStats';
 import type { RecordMistakeInput, StoredMistake } from '../../hooks/useMistakes';
-import { PageLoader } from '../Layout/PageLoader';
-
-const SpeedRuleGame = lazy(() =>
-  import('./SpeedRuleGame').then((m) => ({ default: m.SpeedRuleGame }))
-);
-const LetterSorterGame = lazy(() =>
-  import('./LetterSorterGame').then((m) => ({ default: m.LetterSorterGame }))
-);
-const MaddHarakatGame = lazy(() =>
-  import('./MaddHarakatGame').then((m) => ({ default: m.MaddHarakatGame }))
-);
-const HafsTrapsGame = lazy(() =>
-  import('./HafsTrapsGame').then((m) => ({ default: m.HafsTrapsGame }))
-);
-const MistakesReview = lazy(() =>
-  import('./MistakesReview').then((m) => ({ default: m.MistakesReview }))
-);
+import { ARABIC_NOUNS, formatArabicCount } from '../../utils/arabicPlural';
+import { HafsTrapsGame } from './HafsTrapsGame';
+import { LetterSorterGame } from './LetterSorterGame';
+import { MaddHarakatGame } from './MaddHarakatGame';
+import { MistakesReview } from './MistakesReview';
+import { SpeedRuleGame } from './SpeedRuleGame';
 
 interface GamesHubProps {
   activeGameId: GameId | null;
@@ -76,43 +65,47 @@ export const GamesHub: React.FC<GamesHubProps> = ({
   onAwardXp,
 }) => {
   const [isRoundInProgress, setIsRoundInProgress] = useState(false);
-  const [showExitConfirm, setShowExitConfirm] = useState(false);
+  const [pendingExitAction, setPendingExitAction] = useState<(() => void) | null>(null);
 
   useEffect(() => {
     setIsRoundInProgress(false);
-    setShowExitConfirm(false);
+    setPendingExitAction(null);
   }, [activeGameId, isMistakesView]);
 
-  const requestExitToHub = () => {
+  const requestConfirmedExit = (action: () => void) => {
     if (isRoundInProgress) {
-      setShowExitConfirm(true);
+      setPendingExitAction(() => action);
     } else {
-      onSelectGame(null);
+      action();
     }
   };
 
-  const exitConfirmModal = showExitConfirm ? (
+  const requestExitToHub = () => {
+    requestConfirmedExit(() => onSelectGame(null));
+  };
+
+  const exitConfirmModal = pendingExitAction ? (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4"
       role="dialog"
       aria-modal="true"
-      aria-label="تأكيد مغادرة الجولة"
-      onClick={() => setShowExitConfirm(false)}
+      aria-label="تأكيد الخروج من الجولة"
+      onClick={() => setPendingExitAction(null)}
     >
       <div
         className="w-full max-w-md bento-card p-6 space-y-4 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
         <h3 className="text-lg font-bold text-[var(--fg)]">
-          هل تريد مغادرة الجولة الحالية؟
+          هل تريد الخروج؟
         </h3>
         <p className="text-sm text-[var(--muted)]">
-          لقد بدأت الإجابة بالفعل، وإذا غادرت الآن فسيتم فقدان تقدمك في هذه الجولة.
+          سيتم فقدان تقدم هذه الجولة إذا خرجت الآن.
         </p>
         <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2">
           <button
             type="button"
-            onClick={() => setShowExitConfirm(false)}
+            onClick={() => setPendingExitAction(null)}
             className="px-4 py-2.5 rounded-xl bg-[var(--accent)] text-[var(--on-accent)] text-sm font-bold cursor-pointer min-h-[44px]"
           >
             متابعة اللعب
@@ -120,13 +113,14 @@ export const GamesHub: React.FC<GamesHubProps> = ({
           <button
             type="button"
             onClick={() => {
-              setShowExitConfirm(false);
+              const action = pendingExitAction;
+              setPendingExitAction(null);
               setIsRoundInProgress(false);
-              onSelectGame(null);
+              action();
             }}
             className="px-4 py-2.5 rounded-xl border border-[var(--madd)] t-madd text-sm font-bold cursor-pointer min-h-[44px]"
           >
-            مغادرة الجولة
+            خروج
           </button>
         </div>
       </div>
@@ -153,16 +147,14 @@ export const GamesHub: React.FC<GamesHubProps> = ({
           </span>
         </div>
 
-        <Suspense fallback={<PageLoader label="جارٍ تحميل سجل الأخطاء..." />}>
-          <MistakesReview
-            mistakes={mistakes}
-            onResolveMistake={onResolveMistake}
-            onClearAll={onClearMistakes}
-            onAwardXp={onAwardXp}
-            onActiveReviewChange={setIsRoundInProgress}
-            onBackToHub={requestExitToHub}
-          />
-        </Suspense>
+        <MistakesReview
+          mistakes={mistakes}
+          onResolveMistake={onResolveMistake}
+          onClearAll={onClearMistakes}
+          onAwardXp={onAwardXp}
+          onActiveReviewChange={setIsRoundInProgress}
+          onBackToHub={requestExitToHub}
+        />
       </div>
     );
   }
@@ -199,40 +191,41 @@ export const GamesHub: React.FC<GamesHubProps> = ({
           </div>
         </div>
 
-        <Suspense fallback={<PageLoader label="جارٍ تجهيز اللعبة..." />}>
-          {activeGameId === 'speed-rule' && (
-            <SpeedRuleGame
-              onCompleteRound={onRecordResult}
-              onRecordMistake={onRecordMistake}
-              onActiveRoundChange={setIsRoundInProgress}
-              onBackToHub={requestExitToHub}
-            />
-          )}
-          {activeGameId === 'letter-sorter' && (
-            <LetterSorterGame
-              onCompleteRound={onRecordResult}
-              onRecordMistake={onRecordMistake}
-              onActiveRoundChange={setIsRoundInProgress}
-              onBackToHub={requestExitToHub}
-            />
-          )}
-          {activeGameId === 'madd-harakat' && (
-            <MaddHarakatGame
-              onCompleteRound={onRecordResult}
-              onRecordMistake={onRecordMistake}
-              onActiveRoundChange={setIsRoundInProgress}
-              onBackToHub={requestExitToHub}
-            />
-          )}
-          {activeGameId === 'hafs-traps' && (
-            <HafsTrapsGame
-              onCompleteRound={onRecordResult}
-              onRecordMistake={onRecordMistake}
-              onActiveRoundChange={setIsRoundInProgress}
-              onBackToHub={requestExitToHub}
-            />
-          )}
-        </Suspense>
+        {activeGameId === 'speed-rule' && (
+          <SpeedRuleGame
+            onCompleteRound={onRecordResult}
+            onRecordMistake={onRecordMistake}
+            onActiveRoundChange={setIsRoundInProgress}
+            onBackToHub={requestExitToHub}
+          />
+        )}
+        {activeGameId === 'letter-sorter' && (
+          <LetterSorterGame
+            onCompleteRound={onRecordResult}
+            onRecordMistake={onRecordMistake}
+            onActiveRoundChange={setIsRoundInProgress}
+            onRequestExit={requestConfirmedExit}
+            onBackToHub={requestExitToHub}
+          />
+        )}
+        {activeGameId === 'madd-harakat' && (
+          <MaddHarakatGame
+            onCompleteRound={onRecordResult}
+            onRecordMistake={onRecordMistake}
+            onActiveRoundChange={setIsRoundInProgress}
+            onRequestExit={requestConfirmedExit}
+            onBackToHub={requestExitToHub}
+          />
+        )}
+        {activeGameId === 'hafs-traps' && (
+          <HafsTrapsGame
+            onCompleteRound={onRecordResult}
+            onRecordMistake={onRecordMistake}
+            onActiveRoundChange={setIsRoundInProgress}
+            onRequestExit={requestConfirmedExit}
+            onBackToHub={requestExitToHub}
+          />
+        )}
       </div>
     );
   }
@@ -322,7 +315,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
               </h2>
               {mistakes.length > 0 && (
                 <span className="text-xs font-bold px-2.5 py-0.5 rounded-full t-madd">
-                  {mistakes.length} بانتظار المراجعة
+                  {formatArabicCount(mistakes.length, ARABIC_NOUNS.mistake)} بانتظار المراجعة
                 </span>
               )}
             </div>

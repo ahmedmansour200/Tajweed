@@ -17,7 +17,8 @@ import {
 } from '../../data/gamesData';
 import type { RecordGameInput, RecordGameOutcome } from '../../hooks/useGameStats';
 import type { RecordMistakeInput } from '../../hooks/useMistakes';
-import { GameSummary } from './GameSummary';
+import { ARABIC_NOUNS, formatArabicCount } from '../../utils/arabicPlural';
+import { GameSummary, type ScoreBreakdownItem } from './GameSummary';
 import { QuestionCountSelector } from './QuestionCountSelector';
 
 interface MaddHarakatGameProps {
@@ -25,6 +26,7 @@ interface MaddHarakatGameProps {
   onRecordMistake?: (input: RecordMistakeInput) => void;
   onBackToHub: () => void;
   onActiveRoundChange?: (inProgress: boolean) => void;
+  onRequestExit?: (action: () => void) => void;
 }
 
 const DEFAULT_ROUND_SIZE = 10;
@@ -34,6 +36,7 @@ export const MaddHarakatGame: React.FC<MaddHarakatGameProps> = ({
   onRecordMistake,
   onBackToHub,
   onActiveRoundChange,
+  onRequestExit,
 }) => {
   const [phase, setPhase] = useState<'setup' | 'playing' | 'summary'>('setup');
   const [questionCount, setQuestionCount] = useState<number>(DEFAULT_ROUND_SIZE);
@@ -42,6 +45,7 @@ export const MaddHarakatGame: React.FC<MaddHarakatGameProps> = ({
   const [selectedOption, setSelectedOption] = useState<string | null>(null);
   const [score, setScore] = useState(0);
   const [xpEarned, setXpEarned] = useState(0);
+  const [streakBonusCount, setStreakBonusCount] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
   const [streak, setStreak] = useState(0);
   const [maxStreak, setMaxStreak] = useState(0);
@@ -70,6 +74,7 @@ export const MaddHarakatGame: React.FC<MaddHarakatGameProps> = ({
       setSelectedOption(null);
       setScore(0);
       setXpEarned(0);
+      setStreakBonusCount(0);
       setCorrectCount(0);
       setStreak(0);
       setMaxStreak(0);
@@ -93,6 +98,7 @@ export const MaddHarakatGame: React.FC<MaddHarakatGameProps> = ({
         setMaxStreak((m) => Math.max(m, nextStreak));
         setScore((s) => s + 100 + streakBonus * 2);
         setXpEarned((x) => x + 15 + streakBonus);
+        if (streakBonus > 0) setStreakBonusCount((c) => c + 1);
       } else {
         setStreak(0);
         const explanationText = `${currentQ.maddType} (${currentQ.ruling}) — ${currentQ.explanation}`;
@@ -185,14 +191,14 @@ export const MaddHarakatGame: React.FC<MaddHarakatGameProps> = ({
 
   if (phase === 'setup') {
     return (
-      <section className="bento-card p-6 sm:p-8 space-y-6 animate-game-pop">
+      <section className="bento-card p-6 sm:p-8 space-y-6">
         <div className="flex items-start gap-3">
           <div className="w-12 h-12 rounded-2xl t-madd grid place-items-center shrink-0">
             <AudioWaveform className="w-6 h-6" />
           </div>
           <div>
             <span className="text-xs font-bold px-2.5 py-0.5 rounded-full t-madd">
-              حتى {MADD_HARAKAT_QUESTIONS.length} سؤالًا · رواية حفص عن عاصم · طريق الشاطبية
+              حتى {formatArabicCount(MADD_HARAKAT_QUESTIONS.length, ARABIC_NOUNS.question)} · رواية حفص عن عاصم · طريق الشاطبية
             </span>
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-[var(--fg)] mt-1.5">
               كم حركة؟
@@ -217,7 +223,7 @@ export const MaddHarakatGame: React.FC<MaddHarakatGameProps> = ({
             className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[var(--accent)] text-[var(--on-accent)] text-sm sm:text-base font-bold cursor-pointer hover:opacity-95 min-h-[46px]"
           >
             <Play className="w-4 h-4" />
-            <span>ابدأ التحدي ({questionCount} سؤال)</span>
+            <span>ابدأ التحدي ({formatArabicCount(questionCount, ARABIC_NOUNS.question)})</span>
           </button>
         </div>
       </section>
@@ -225,6 +231,21 @@ export const MaddHarakatGame: React.FC<MaddHarakatGameProps> = ({
   }
 
   if (phase === 'summary') {
+    const scoreBreakdown: ScoreBreakdownItem[] = [
+      {
+        label: `إجابات صحيحة (${correctCount} × 100 نقطة / +15 XP)`,
+        points: correctCount * 100,
+        xp: correctCount * 15,
+      },
+    ];
+    if (streakBonusCount > 0) {
+      scoreBreakdown.push({
+        label: `مكافأة السلسلة 3+ (${streakBonusCount} × +10 نقاط / +5 XP)`,
+        points: streakBonusCount * 10,
+        xp: streakBonusCount * 5,
+      });
+    }
+
     return (
       <GameSummary
         gameTitle="كم حركة؟ (أحكام المدود)"
@@ -233,6 +254,7 @@ export const MaddHarakatGame: React.FC<MaddHarakatGameProps> = ({
         score={score}
         xpEarned={xpEarned}
         maxStreak={maxStreak}
+        scoreBreakdown={scoreBreakdown}
         isNewHighScore={outcome.isNewHighScore}
         isNewBestStreak={outcome.isNewBestStreak}
         xpFormula="100 نقطة و +15 XP لكل إجابة صحيحة، ومكافأة سلسلة (+10 نقاط و +5 XP) عند 3 إجابات متتالية فأكثر."
@@ -268,7 +290,10 @@ export const MaddHarakatGame: React.FC<MaddHarakatGameProps> = ({
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => setPhase('setup')}
+              onClick={() => {
+                if (onRequestExit) onRequestExit(() => setPhase('setup'));
+                else setPhase('setup');
+              }}
               title="تغيير عدد الأسئلة"
               className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full border border-[var(--line)] bg-[var(--bg)] text-[var(--muted)] hover:text-[var(--accent)] hover:border-[var(--accent)] cursor-pointer"
             >

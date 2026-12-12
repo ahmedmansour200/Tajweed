@@ -18,7 +18,8 @@ import {
 } from '../../data/gamesData';
 import type { RecordGameInput, RecordGameOutcome } from '../../hooks/useGameStats';
 import type { RecordMistakeInput } from '../../hooks/useMistakes';
-import { GameSummary } from './GameSummary';
+import { ARABIC_NOUNS, formatArabicCount } from '../../utils/arabicPlural';
+import { GameSummary, type ScoreBreakdownItem } from './GameSummary';
 import { QuestionCountSelector } from './QuestionCountSelector';
 
 interface SpeedRuleGameProps {
@@ -58,6 +59,8 @@ export const SpeedRuleGame: React.FC<SpeedRuleGameProps> = ({
   const [timeLeft, setTimeLeft] = useState(TIMER_SECONDS);
   const [score, setScore] = useState(0);
   const [xpEarned, setXpEarned] = useState(0);
+  const [speedBonusTotal, setSpeedBonusTotal] = useState(0);
+  const [streakBonusCount, setStreakBonusCount] = useState(0);
   const [correctCount, setCorrectCount] = useState(0);
   const [streak, setStreak] = useState(0);
   const [maxStreak, setMaxStreak] = useState(0);
@@ -88,6 +91,8 @@ export const SpeedRuleGame: React.FC<SpeedRuleGameProps> = ({
     setTimeLeft(TIMER_SECONDS);
     setScore(0);
     setXpEarned(0);
+    setSpeedBonusTotal(0);
+    setStreakBonusCount(0);
     setCorrectCount(0);
     setStreak(0);
     setMaxStreak(0);
@@ -115,6 +120,8 @@ export const SpeedRuleGame: React.FC<SpeedRuleGameProps> = ({
         setMaxStreak((m) => Math.max(m, nextStreak));
         setScore((s) => s + gainedScore);
         setXpEarned((x) => x + gainedXp);
+        if (speedBonus > 0) setSpeedBonusTotal((b) => b + speedBonus);
+        if (streakBonus > 0) setStreakBonusCount((c) => c + 1);
       } else {
         setStreak(0);
         const promptText = `${q.before}${q.target}${q.after}`;
@@ -233,14 +240,14 @@ export const SpeedRuleGame: React.FC<SpeedRuleGameProps> = ({
 
   if (phase === 'setup') {
     return (
-      <section className="bento-card p-6 sm:p-8 space-y-6 animate-game-pop">
+      <section className="bento-card p-6 sm:p-8 space-y-6">
         <div className="flex items-start gap-3">
           <div className="w-12 h-12 rounded-2xl t-izhar grid place-items-center shrink-0">
             <Zap className="w-6 h-6" />
           </div>
           <div>
             <span className="text-xs font-bold px-2.5 py-0.5 rounded-full t-izhar">
-              حتى {SPEED_RULE_QUESTIONS.length} سؤالًا · غاية المريد
+              حتى {formatArabicCount(SPEED_RULE_QUESTIONS.length, ARABIC_NOUNS.question)} · غاية المريد
             </span>
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-[var(--fg)] mt-1.5">
               تحدي الحكم السريع
@@ -314,6 +321,29 @@ export const SpeedRuleGame: React.FC<SpeedRuleGameProps> = ({
   }
 
   if (phase === 'summary') {
+    const baseXpPerCorrect = isTimed ? 20 : 15;
+    const scoreBreakdown: ScoreBreakdownItem[] = [
+      {
+        label: `إجابات صحيحة (${correctCount} × 100 نقطة / +${baseXpPerCorrect} XP)`,
+        points: correctCount * 100,
+        xp: correctCount * baseXpPerCorrect,
+      },
+    ];
+    if (isTimed && speedBonusTotal > 0) {
+      scoreBreakdown.push({
+        label: 'مكافأة السرعة (ضعف الثواني المتبقية)',
+        points: speedBonusTotal,
+        xp: 0,
+      });
+    }
+    if (streakBonusCount > 0) {
+      scoreBreakdown.push({
+        label: `مكافأة السلسلة 3+ (${streakBonusCount} × +10 نقاط / +5 XP)`,
+        points: streakBonusCount * 10,
+        xp: streakBonusCount * 5,
+      });
+    }
+
     return (
       <GameSummary
         gameTitle="تحدي الحكم السريع"
@@ -322,6 +352,7 @@ export const SpeedRuleGame: React.FC<SpeedRuleGameProps> = ({
         score={score}
         xpEarned={xpEarned}
         maxStreak={maxStreak}
+        scoreBreakdown={scoreBreakdown}
         isNewHighScore={outcome.isNewHighScore}
         isNewBestStreak={outcome.isNewBestStreak}
         xpFormula={
