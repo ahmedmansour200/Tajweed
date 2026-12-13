@@ -17,7 +17,7 @@ import {
 } from '../../data/gamesData';
 import type { RecordGameInput, RecordGameOutcome } from '../../hooks/useGameStats';
 import type { RecordMistakeInput } from '../../hooks/useMistakes';
-import { ARABIC_NOUNS, formatArabicCount } from '../../utils/arabicPlural';
+import { ARABIC_NOUNS, formatArabicCount, toArabicDigits } from '../../utils/arabicPlural';
 import { GameSummary, type ScoreBreakdownItem } from './GameSummary';
 import { QuestionCountSelector } from './QuestionCountSelector';
 
@@ -231,7 +231,7 @@ export const LetterSorterGame: React.FC<LetterSorterGameProps> = ({
                 صنّف الحرف
               </h2>
               <p className="text-sm text-[var(--muted)] mt-1">
-                حدّد عدد الحروف ثم اختر الباب الذي تود التدرب عليه. حافظ على سلسلة الإجابات الصحيحة لمضاعفة نقاطك (x2، x3، x5).
+                حدّد عدد الحروف ثم اختر الباب الذي تود التدرب عليه. حافظ على سلسلة الإجابات الصحيحة لمضاعفة نقاطك (×٢، ×٣، ×٥).
               </p>
             </div>
           </div>
@@ -296,14 +296,14 @@ export const LetterSorterGame: React.FC<LetterSorterGameProps> = ({
   if (phase === 'summary' && activeMode) {
     const scoreBreakdown: ScoreBreakdownItem[] = [
       {
-        label: `إجابات صحيحة (${correctCount} × 50 نقطة / +10 XP)`,
+        label: `إجابات صحيحة (${toArabicDigits(correctCount)} × ٥٠ نقطة / +١٠ XP)`,
         points: correctCount * 50,
         xp: correctCount * 10,
       },
     ];
     if (comboBonusPoints > 0 || comboBonusXp > 0) {
       scoreBreakdown.push({
-        label: 'مكافأة مضاعف السلسلة (×2 / ×3 / ×5)',
+        label: 'مكافأة مضاعف السلسلة (×٢ / ×٣ / ×٥)',
         points: comboBonusPoints,
         xp: comboBonusXp,
       });
@@ -320,7 +320,7 @@ export const LetterSorterGame: React.FC<LetterSorterGameProps> = ({
         scoreBreakdown={scoreBreakdown}
         isNewHighScore={outcome.isNewHighScore}
         isNewBestStreak={outcome.isNewBestStreak}
-        xpFormula="50 نقطة و +10 XP لكل إجابة صحيحة، وتُضرب في معامل السلسلة المتتالية (×2 من الإجابة 2، ×3 من الإجابة 4، ×5 من الإجابة 7 فأكثر)."
+        xpFormula="٥٠ نقطة و +١٠ XP لكل إجابة صحيحة، وتُضرب في معامل السلسلة المتتالية (×٢ من الإجابة ٢، ×٣ من الإجابة ٤، ×٥ من الإجابة ٧ فأكثر)."
         mistakes={mistakes}
         onPlayAgain={() => startMode(activeMode)}
         onChangeMode={() => setPhase('select-mode')}
@@ -351,7 +351,7 @@ export const LetterSorterGame: React.FC<LetterSorterGameProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">
-              البطاقة {currentIdx + 1} من {cards.length}
+              البطاقة {toArabicDigits(currentIdx + 1)} من {toArabicDigits(cards.length)}
             </span>
             <span className="text-xs font-semibold text-[var(--fg)]">{activeMode.title}</span>
             <button
@@ -374,12 +374,12 @@ export const LetterSorterGame: React.FC<LetterSorterGameProps> = ({
               }`}
             >
               <Flame className="w-3.5 h-3.5" />
-              <span>x{combo}</span>
-              {streak > 0 && <span>({streak})</span>}
+              <span>×{toArabicDigits(combo)}</span>
+              {streak > 0 && <span>({toArabicDigits(streak)})</span>}
             </span>
             <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-[var(--gold-soft)] text-[var(--gold)]">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>{score}</span>
+              <span>{toArabicDigits(score)}</span>
             </span>
           </div>
         </div>
@@ -443,7 +443,7 @@ export const LetterSorterGame: React.FC<LetterSorterGameProps> = ({
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <span className="hidden sm:grid w-6 h-6 rounded-lg bg-[var(--surface)] border border-[var(--line)] text-xs font-bold text-[var(--muted)] place-items-center shrink-0">
-                    {idx + 1}
+                    {toArabicDigits(idx + 1)}
                   </span>
                   <div className="min-w-0">
                     <div className="font-bold text-sm sm:text-base leading-snug">

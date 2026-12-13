@@ -74,13 +74,33 @@ export const ARABIC_NOUNS = {
   },
 } as const satisfies Record<string, ArabicNounForms>;
 
+const ARABIC_INDIC_DIGITS = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'] as const;
+
+export function toArabicDigits(value: number | string): string {
+  return String(value).replace(/\d/g, (digit) => ARABIC_INDIC_DIGITS[Number(digit)]);
+}
+
+export function toWesternDigits(value: string): string {
+  return value
+    .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0));
+}
+
+export function formatArabicNumber(value: number): string {
+  return toArabicDigits(Math.round(value));
+}
+
+export function formatArabicPercent(value: number): string {
+  return `${toArabicDigits(Math.round(value))}٪`;
+}
+
 export function formatArabicCount(count: number, forms: ArabicNounForms): string {
   const n = Math.max(0, Math.floor(count));
   if (n === 1) return forms.singular;
   if (n === 2) return forms.dual;
   const mod100 = n % 100;
   if (mod100 >= 3 && mod100 <= 10) {
-    return `${n} ${forms.plural}`;
+    return `${toArabicDigits(n)} ${forms.plural}`;
   }
-  return `${n} ${forms.accusative}`;
+  return `${toArabicDigits(n)} ${forms.accusative}`;
 }

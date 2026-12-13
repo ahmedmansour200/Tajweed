@@ -24,7 +24,7 @@ import type {
   RecordGameOutcome,
 } from '../../hooks/useGameStats';
 import type { RecordMistakeInput, StoredMistake } from '../../hooks/useMistakes';
-import { ARABIC_NOUNS, formatArabicCount } from '../../utils/arabicPlural';
+import { ARABIC_NOUNS, formatArabicCount, formatArabicPercent, toArabicDigits } from '../../utils/arabicPlural';
 import { DAILY_CHALLENGE_QUESTION_COUNT } from '../../utils/dailyChallengeGenerator';
 import { DailyChallengeGame } from './DailyChallengeGame';
 import { HafsTrapsGame } from './HafsTrapsGame';
@@ -157,11 +157,11 @@ export const GamesHub: React.FC<GamesHubProps> = ({
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-[var(--gold-soft)] text-[var(--gold)]">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>{stats.totalXp} XP</span>
+              <bdi dir="ltr">{toArabicDigits(stats.totalXp)} XP</bdi>
             </span>
             <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full t-iqlab">
               <Flame className="w-3.5 h-3.5" />
-              <span>{stats.bestStreak}</span>
+              <span>{toArabicDigits(stats.bestStreak)}</span>
             </span>
           </div>
         </div>
@@ -193,7 +193,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
 
           <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-[var(--gold-soft)] text-[var(--gold)]">
             <Sparkles className="w-3.5 h-3.5" />
-            <span>{stats.totalXp} XP</span>
+            <bdi dir="ltr">{toArabicDigits(stats.totalXp)} XP</bdi>
           </span>
         </div>
 
@@ -232,11 +232,11 @@ export const GamesHub: React.FC<GamesHubProps> = ({
             )}
             <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-[var(--gold-soft)] text-[var(--gold)]">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>{stats.totalXp} XP</span>
+              <bdi dir="ltr">{toArabicDigits(stats.totalXp)} XP</bdi>
             </span>
             <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full t-iqlab">
               <Flame className="w-3.5 h-3.5" />
-              <span>{stats.bestStreak}</span>
+              <span>{toArabicDigits(stats.bestStreak)}</span>
             </span>
           </div>
         </div>
@@ -307,7 +307,9 @@ export const GamesHub: React.FC<GamesHubProps> = ({
           <div className="min-w-0">
             <div className="text-xs text-[var(--muted)]">إجمالي النقاط</div>
             <div className="text-xl font-bold text-[var(--fg)] truncate">
-              {stats.totalXp} <span className="text-xs text-[var(--gold)]">XP</span>
+              <bdi dir="ltr">
+                {toArabicDigits(stats.totalXp)} <span className="text-xs text-[var(--gold)]">XP</span>
+              </bdi>
             </div>
           </div>
         </div>
@@ -318,7 +320,9 @@ export const GamesHub: React.FC<GamesHubProps> = ({
           </div>
           <div className="min-w-0">
             <div className="text-xs text-[var(--muted)]">أطول سلسلة 🔥</div>
-            <div className="text-xl font-bold text-[var(--fg)]">{stats.bestStreak}</div>
+            <div className="text-xl font-bold text-[var(--fg)]">
+              {toArabicDigits(stats.bestStreak)}
+            </div>
           </div>
         </div>
 
@@ -328,7 +332,9 @@ export const GamesHub: React.FC<GamesHubProps> = ({
           </div>
           <div className="min-w-0">
             <div className="text-xs text-[var(--muted)]">الجولات المكتملة</div>
-            <div className="text-xl font-bold text-[var(--fg)]">{stats.gamesPlayed}</div>
+            <div className="text-xl font-bold text-[var(--fg)]">
+              {toArabicDigits(stats.gamesPlayed)}
+            </div>
           </div>
         </div>
 
@@ -341,7 +347,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
             <div className="text-sm font-bold text-[var(--fg)] truncate">{rank.title}</div>
             {rank.nextXp !== null && (
               <div className="text-[11px] text-[var(--muted)]">
-                التالي: {rank.nextXp} XP
+                التالي: <bdi dir="ltr">{toArabicDigits(rank.nextXp)} XP</bdi>
               </div>
             )}
           </div>
@@ -354,9 +360,9 @@ export const GamesHub: React.FC<GamesHubProps> = ({
         const answeredCount = dailyInProgress?.answers.length ?? 0;
         const statusBadgeText =
           dailyStatus === 'completed' && todayResult
-            ? `مكتمل اليوم · ${todayResult.correctCount} من ${todayResult.totalCount} (${todayResult.score} نقطة)`
+            ? `مكتمل اليوم · ${toArabicDigits(todayResult.correctCount)} من ${toArabicDigits(todayResult.totalCount)} (${toArabicDigits(todayResult.score)} نقطة)`
             : dailyStatus === 'in_progress'
-            ? `قيد التقدم · ${answeredCount} من ${formatArabicCount(
+            ? `قيد التقدم · ${toArabicDigits(answeredCount)} من ${formatArabicCount(
                 DAILY_CHALLENGE_QUESTION_COUNT,
                 ARABIC_NOUNS.questionGenitive
               )}`
@@ -486,13 +492,13 @@ export const GamesHub: React.FC<GamesHubProps> = ({
               <div className="pt-3 border-t border-[var(--line)] flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-3 text-xs text-[var(--muted)]">
                   <span>
-                    أعلى نتيجة: <strong className="text-[var(--fg)]">{rec.highScore}</strong>
+                    أعلى نتيجة: <strong className="text-[var(--fg)]">{toArabicDigits(rec.highScore)}</strong>
                   </span>
                   <span>
-                    الدقة: <strong className="text-[var(--fg)]">{rec.bestAccuracy}%</strong>
+                    الدقة: <strong className="text-[var(--fg)]">{formatArabicPercent(rec.bestAccuracy)}</strong>
                   </span>
                   <span>
-                    جولات: <strong className="text-[var(--fg)]">{rec.gamesPlayed}</strong>
+                    جولات: <strong className="text-[var(--fg)]">{toArabicDigits(rec.gamesPlayed)}</strong>
                   </span>
                 </div>
 

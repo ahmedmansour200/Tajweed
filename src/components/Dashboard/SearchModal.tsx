@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { BookOpen, Search, X } from 'lucide-react';
 import { useSearch } from '../../hooks/useSearch';
 import { chapterPath } from '../../routes';
+import { toArabicDigits } from '../../utils/arabicPlural';
 
 interface SearchModalProps {
   isOpen: boolean;
@@ -99,7 +100,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">
-                        الباب {res.chapterNumber}
+                        الباب {toArabicDigits(res.chapterNumber)}
                       </span>
                       <span className="font-semibold text-[var(--fg)] text-sm">
                         {res.matchTitle}

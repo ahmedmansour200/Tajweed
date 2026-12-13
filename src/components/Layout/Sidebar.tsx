@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { CheckCircle2, Gamepad2, Home, Sparkles, X } from 'lucide-react';
 import { CHAPTERS_INDEX } from '../../data/chaptersIndex';
 import { chapterPath, ROUTES } from '../../routes';
+import { toArabicDigits } from '../../utils/arabicPlural';
 
 interface SidebarProps {
   activeNavKey: string;
@@ -140,7 +141,7 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(
               </span>
               {totalXp > 0 && (
                 <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-[var(--gold-soft)] text-[var(--gold)] shrink-0">
-                  {totalXp} XP
+                  <bdi dir="ltr">{toArabicDigits(totalXp)} XP</bdi>
                 </span>
               )}
             </Link>
@@ -172,7 +173,7 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(
                         : 'bg-[var(--bg)] text-[var(--muted)]'
                     }`}
                   >
-                    {ch.number}
+                    {toArabicDigits(ch.number)}
                   </span>
                   <div className="min-w-0 flex-1">
                     <div className="text-xs sm:text-[13px] font-semibold leading-snug truncate">

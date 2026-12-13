@@ -11,6 +11,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import type { GameMistake } from '../../data/gamesData';
+import { formatArabicPercent, toArabicDigits } from '../../utils/arabicPlural';
 
 export interface ScoreBreakdownItem {
   label: string;
@@ -105,14 +106,18 @@ export const GameSummary: React.FC<GameSummaryProps> = ({
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-6">
           <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-3.5">
             <div className="text-xs text-[var(--muted)]">الدقة</div>
-            <div className="text-2xl font-bold text-[var(--accent)] mt-0.5">{accuracy}%</div>
+            <div className="text-2xl font-bold text-[var(--accent)] mt-0.5">
+              {formatArabicPercent(accuracy)}
+            </div>
           </div>
 
           <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-3.5">
             <div className="text-xs text-[var(--muted)]">الإجابات الصحيحة</div>
             <div className="text-2xl font-bold text-[var(--fg)] mt-0.5">
-              {correctCount}{' '}
-              <span className="text-sm font-medium text-[var(--muted)]">/ {totalCount}</span>
+              {toArabicDigits(correctCount)}{' '}
+              <span className="text-sm font-medium text-[var(--muted)]">
+                / {toArabicDigits(totalCount)}
+              </span>
             </div>
           </div>
 
@@ -120,16 +125,18 @@ export const GameSummary: React.FC<GameSummaryProps> = ({
             <div className="text-xs text-[var(--muted)]">النقاط المكتسبة</div>
             <div className="text-2xl font-bold text-[var(--gold)] mt-0.5 inline-flex items-center gap-1">
               <Sparkles className="w-4 h-4" />
-              <span>+{xpEarned} XP</span>
+              <bdi dir="ltr">+{toArabicDigits(xpEarned)} XP</bdi>
             </div>
-            <div className="text-[11px] text-[var(--muted)]">نتيجة الجولة: {score}</div>
+            <div className="text-[11px] text-[var(--muted)]">
+              نتيجة الجولة: {toArabicDigits(score)}
+            </div>
           </div>
 
           <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-3.5">
             <div className="text-xs text-[var(--muted)]">أعلى سلسلة</div>
             <div className="text-2xl font-bold text-[var(--iqlab)] mt-0.5 inline-flex items-center gap-1">
               <Flame className="w-4 h-4" />
-              <span>{maxStreak}</span>
+              <span>{toArabicDigits(maxStreak)}</span>
             </div>
           </div>
         </div>
@@ -148,14 +155,14 @@ export const GameSummary: React.FC<GameSummaryProps> = ({
                   >
                     <span>{item.label}</span>
                     <span className="font-bold text-[var(--fg)] tabular-nums">
-                      +{item.points} نقطة · +{item.xp} XP
+                      +{toArabicDigits(item.points)} نقطة · <bdi dir="ltr">+{toArabicDigits(item.xp)} XP</bdi>
                     </span>
                   </div>
                 ))}
                 <div className="pt-2 mt-1 border-t border-[var(--line)] flex flex-wrap items-center justify-between gap-2 font-bold text-[var(--fg)]">
                   <span>المجموع</span>
                   <span className="text-[var(--gold)] tabular-nums">
-                    {score} نقطة · +{xpEarned} XP
+                    {toArabicDigits(score)} نقطة · <bdi dir="ltr">+{toArabicDigits(xpEarned)} XP</bdi>
                   </span>
                 </div>
               </div>
@@ -205,7 +212,7 @@ export const GameSummary: React.FC<GameSummaryProps> = ({
       <section className="bento-card p-5 sm:p-6" aria-label="مراجعة الأخطاء">
         <div className="flex items-center justify-between gap-2 mb-4">
           <h3 className="text-lg font-bold text-[var(--fg)]">
-            مراجعة الأخطاء ({mistakes.length})
+            مراجعة الأخطاء ({toArabicDigits(mistakes.length)})
           </h3>
           {mistakes.length > 0 && (
             <span className="text-xs text-[var(--muted)]">

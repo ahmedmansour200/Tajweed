@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ARABIC_NOUNS, formatArabicCount } from './arabicPlural';
+import { ARABIC_NOUNS, formatArabicCount, toArabicDigits } from './arabicPlural';
 
 const DATE_KEY_REGEX = /^(\d{4})-(\d{2})-(\d{2})$/;
 
@@ -59,7 +59,9 @@ export function formatArabicDateShort(dateKey: string): string {
   const parsed = parseLocalDateKey(dateKey);
   if (!parsed) return dateKey;
   const date = new Date(parsed.year, parsed.month - 1, parsed.day);
-  return date.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' });
+  return toArabicDigits(
+    date.toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' })
+  );
 }
 
 export function formatArabicRelativeDueDate(dueDateKey: string, todayKey: string): string {

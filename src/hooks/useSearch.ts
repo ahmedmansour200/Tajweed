@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { ChapterBlock, ChapterContent, RichTextSegment, SearchResult } from '../types/tajweed';
+import { toWesternDigits } from '../utils/arabicPlural';
 
 function segmentsToText(segments?: RichTextSegment[]): string {
   if (!segments) return '';
@@ -7,7 +8,7 @@ function segmentsToText(segments?: RichTextSegment[]): string {
 }
 
 function normalizeArabic(text: string): string {
-  return text
+  return toWesternDigits(text)
     .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g, '')
     .replace(/[أإآ]/g, 'ا')
     .replace(/ة/g, 'ه')

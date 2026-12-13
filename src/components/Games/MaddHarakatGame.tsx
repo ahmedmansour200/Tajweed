@@ -17,7 +17,7 @@ import {
 } from '../../data/gamesData';
 import type { RecordGameInput, RecordGameOutcome } from '../../hooks/useGameStats';
 import type { RecordMistakeInput } from '../../hooks/useMistakes';
-import { ARABIC_NOUNS, formatArabicCount } from '../../utils/arabicPlural';
+import { ARABIC_NOUNS, formatArabicCount, toArabicDigits } from '../../utils/arabicPlural';
 import { GameSummary, type ScoreBreakdownItem } from './GameSummary';
 import { QuestionCountSelector } from './QuestionCountSelector';
 
@@ -233,14 +233,14 @@ export const MaddHarakatGame: React.FC<MaddHarakatGameProps> = ({
   if (phase === 'summary') {
     const scoreBreakdown: ScoreBreakdownItem[] = [
       {
-        label: `إجابات صحيحة (${correctCount} × 100 نقطة / +15 XP)`,
+        label: `إجابات صحيحة (${toArabicDigits(correctCount)} × ١٠٠ نقطة / +١٥ XP)`,
         points: correctCount * 100,
         xp: correctCount * 15,
       },
     ];
     if (streakBonusCount > 0) {
       scoreBreakdown.push({
-        label: `مكافأة السلسلة 3+ (${streakBonusCount} × +10 نقاط / +5 XP)`,
+        label: `مكافأة السلسلة ٣+ (${toArabicDigits(streakBonusCount)} × +١٠ نقاط / +٥ XP)`,
         points: streakBonusCount * 10,
         xp: streakBonusCount * 5,
       });
@@ -257,7 +257,7 @@ export const MaddHarakatGame: React.FC<MaddHarakatGameProps> = ({
         scoreBreakdown={scoreBreakdown}
         isNewHighScore={outcome.isNewHighScore}
         isNewBestStreak={outcome.isNewBestStreak}
-        xpFormula="100 نقطة و +15 XP لكل إجابة صحيحة، ومكافأة سلسلة (+10 نقاط و +5 XP) عند 3 إجابات متتالية فأكثر."
+        xpFormula="١٠٠ نقطة و +١٥ XP لكل إجابة صحيحة، ومكافأة سلسلة (+١٠ نقاط و +٥ XP) عند ٣ إجابات متتالية فأكثر."
         mistakes={mistakes}
         onPlayAgain={() => startNewRound()}
         onChangeMode={() => setPhase('setup')}
@@ -280,7 +280,7 @@ export const MaddHarakatGame: React.FC<MaddHarakatGameProps> = ({
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full t-madd">
               <AudioWaveform className="w-3.5 h-3.5" />
-              <span>السؤال {currentIdx + 1} من {questions.length}</span>
+              <span>السؤال {toArabicDigits(currentIdx + 1)} من {toArabicDigits(questions.length)}</span>
             </span>
             <span className="text-xs font-semibold text-[var(--muted)]">
               رواية حفص عن عاصم · طريق الشاطبية
@@ -311,11 +311,11 @@ export const MaddHarakatGame: React.FC<MaddHarakatGameProps> = ({
             </button>
             <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full t-iqlab">
               <Flame className="w-3.5 h-3.5" />
-              <span>{streak}</span>
+              <span>{toArabicDigits(streak)}</span>
             </span>
             <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-[var(--gold-soft)] text-[var(--gold)]">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>{score}</span>
+              <span>{toArabicDigits(score)}</span>
             </span>
           </div>
         </div>
@@ -381,7 +381,7 @@ export const MaddHarakatGame: React.FC<MaddHarakatGameProps> = ({
               >
                 <div className="flex items-center gap-2.5">
                   <span className="hidden sm:grid w-6 h-6 rounded-lg bg-[var(--surface)] border border-[var(--line)] text-xs text-[var(--muted)] place-items-center shrink-0">
-                    {idx + 1}
+                    {toArabicDigits(idx + 1)}
                   </span>
                   <span>{opt}</span>
                 </div>

@@ -18,7 +18,7 @@ import {
 } from '../../data/gamesData';
 import type { RecordGameInput, RecordGameOutcome } from '../../hooks/useGameStats';
 import type { RecordMistakeInput } from '../../hooks/useMistakes';
-import { ARABIC_NOUNS, formatArabicCount } from '../../utils/arabicPlural';
+import { ARABIC_NOUNS, formatArabicCount, toArabicDigits } from '../../utils/arabicPlural';
 import { GameSummary, type ScoreBreakdownItem } from './GameSummary';
 import { QuestionCountSelector } from './QuestionCountSelector';
 
@@ -324,7 +324,7 @@ export const SpeedRuleGame: React.FC<SpeedRuleGameProps> = ({
     const baseXpPerCorrect = isTimed ? 20 : 15;
     const scoreBreakdown: ScoreBreakdownItem[] = [
       {
-        label: `إجابات صحيحة (${correctCount} × 100 نقطة / +${baseXpPerCorrect} XP)`,
+        label: `إجابات صحيحة (${toArabicDigits(correctCount)} × ١٠٠ نقطة / +${toArabicDigits(baseXpPerCorrect)} XP)`,
         points: correctCount * 100,
         xp: correctCount * baseXpPerCorrect,
       },
@@ -338,7 +338,7 @@ export const SpeedRuleGame: React.FC<SpeedRuleGameProps> = ({
     }
     if (streakBonusCount > 0) {
       scoreBreakdown.push({
-        label: `مكافأة السلسلة 3+ (${streakBonusCount} × +10 نقاط / +5 XP)`,
+        label: `مكافأة السلسلة ٣+ (${toArabicDigits(streakBonusCount)} × +١٠ نقاط / +٥ XP)`,
         points: streakBonusCount * 10,
         xp: streakBonusCount * 5,
       });
@@ -357,8 +357,8 @@ export const SpeedRuleGame: React.FC<SpeedRuleGameProps> = ({
         isNewBestStreak={outcome.isNewBestStreak}
         xpFormula={
           isTimed
-            ? 'الوضع الموقوت: 100 نقطة + (ضعف الثواني المتبقية) و +20 XP لكل إجابة صحيحة، ومكافأة سلسلة (+10 نقاط و +5 XP) عند 3 إجابات متتالية فأكثر.'
-            : 'الوضع العادي: 100 نقطة و +15 XP لكل إجابة صحيحة، ومكافأة سلسلة (+10 نقاط و +5 XP) عند 3 إجابات متتالية فأكثر.'
+            ? 'الوضع الموقوت: ١٠٠ نقطة + (ضعف الثواني المتبقية) و +٢٠ XP لكل إجابة صحيحة، ومكافأة سلسلة (+١٠ نقاط و +٥ XP) عند ٣ إجابات متتالية فأكثر.'
+            : 'الوضع العادي: ١٠٠ نقطة و +١٥ XP لكل إجابة صحيحة، ومكافأة سلسلة (+١٠ نقاط و +٥ XP) عند ٣ إجابات متتالية فأكثر.'
         }
         mistakes={mistakes}
         onPlayAgain={() => startRound(isTimed)}
@@ -384,7 +384,7 @@ export const SpeedRuleGame: React.FC<SpeedRuleGameProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">
-              السؤال {currentIdx + 1} من {roundItems.length}
+              السؤال {toArabicDigits(currentIdx + 1)} من {toArabicDigits(roundItems.length)}
             </span>
             <span className="text-xs text-[var(--muted)]">
               {isTimed ? 'تحدي ١٥ ثانية' : 'الوضع العادي'}
@@ -399,16 +399,16 @@ export const SpeedRuleGame: React.FC<SpeedRuleGameProps> = ({
                 }`}
               >
                 <Timer className="w-3.5 h-3.5" />
-                <span>{timeLeft} ث</span>
+                <span>{toArabicDigits(timeLeft)} ث</span>
               </span>
             )}
             <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full t-iqlab">
               <Flame className="w-3.5 h-3.5" />
-              <span>{streak}</span>
+              <span>{toArabicDigits(streak)}</span>
             </span>
             <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-[var(--gold-soft)] text-[var(--gold)]">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>{score}</span>
+              <span>{toArabicDigits(score)}</span>
             </span>
           </div>
         </div>
@@ -482,7 +482,7 @@ export const SpeedRuleGame: React.FC<SpeedRuleGameProps> = ({
               >
                 <div className="flex items-center gap-2.5">
                   <span className="hidden sm:grid w-6 h-6 rounded-lg bg-[var(--surface)] border border-[var(--line)] text-xs text-[var(--muted)] place-items-center shrink-0">
-                    {idx + 1}
+                    {toArabicDigits(idx + 1)}
                   </span>
                   <span>{opt}</span>
                 </div>

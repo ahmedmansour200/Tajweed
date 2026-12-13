@@ -25,9 +25,9 @@ export const LEITNER_INTERVAL_DAYS: Record<LeitnerBox, number> = {
 export const LEITNER_BOX_INTERVAL_LABELS: Record<LeitnerBox, string> = {
   1: 'اليوم',
   2: 'يوم واحد',
-  3: '3 أيام',
-  4: '7 أيام',
-  5: '14 يومًا',
+  3: '٣ أيام',
+  4: '٧ أيام',
+  5: '١٤ يومًا',
 };
 
 export const LEITNER_DAILY_SESSION_BASE_XP = 20;

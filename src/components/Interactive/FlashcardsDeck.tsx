@@ -22,7 +22,7 @@ import {
   type LeitnerBox,
 } from '../../hooks/useFlashcardsLeitner';
 import type { FlashcardItem } from '../../types/tajweed';
-import { ARABIC_NOUNS, formatArabicCount } from '../../utils/arabicPlural';
+import { ARABIC_NOUNS, formatArabicCount, toArabicDigits } from '../../utils/arabicPlural';
 import { formatArabicDateShort, formatArabicRelativeDueDate } from '../../utils/localDate';
 
 interface FlashcardsDeckProps {
@@ -209,7 +209,7 @@ export const FlashcardsDeck: React.FC<FlashcardsDeckProps> = ({ leitner, onAward
                   : 't-idgham'
               }`}
             >
-              {dueCount > 0 ? dueCount : '✓'}
+              {dueCount > 0 ? toArabicDigits(dueCount) : '✓'}
             </span>
           </button>
 
@@ -234,7 +234,7 @@ export const FlashcardsDeck: React.FC<FlashcardsDeckProps> = ({ leitner, onAward
         <div>
           <div className="flex items-center justify-end mb-3">
             <span className="text-xs font-bold px-3 py-1 rounded-full bg-[var(--gold-soft)] text-[var(--gold)]">
-              {index + 1} / {FLASHCARDS_DATA.length} · {browseCard.category}
+              {toArabicDigits(index + 1)} / {toArabicDigits(FLASHCARDS_DATA.length)} · {browseCard.category}
             </span>
           </div>
 
@@ -334,14 +334,16 @@ export const FlashcardsDeck: React.FC<FlashcardsDeckProps> = ({ leitner, onAward
                     : 'لا بطاقات مستحقة اليوم'}
                 </span>
                 <span className="text-xs font-semibold text-[var(--muted)]">
-                  متقنة (صندوق 5): {masteredCount} / {FLASHCARDS_DATA.length}
+                  متقنة (صندوق ٥): {toArabicDigits(masteredCount)} / {toArabicDigits(FLASHCARDS_DATA.length)}
                 </span>
               </div>
 
               {hasClaimedDailyXpToday && (
                 <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-0.5 rounded-full bg-[var(--gold-soft)] text-[var(--gold)]">
                   <Sparkles className="w-3 h-3" />
-                  <span>مكافأة اليوم: +{dailyXpClaimedAmount} XP</span>
+                  <span>
+                    مكافأة اليوم: <bdi dir="ltr">+{toArabicDigits(dailyXpClaimedAmount)} XP</bdi>
+                  </span>
                 </span>
               )}
             </div>
@@ -364,10 +366,10 @@ export const FlashcardsDeck: React.FC<FlashcardsDeckProps> = ({ leitner, onAward
                     }`}
                   >
                     <div className="text-[11px] font-bold text-[var(--muted)]">
-                      صندوق {box}
+                      صندوق {toArabicDigits(box)}
                     </div>
                     <div className="text-lg font-bold text-[var(--fg)] tabular-nums leading-snug">
-                      {count}
+                      {toArabicDigits(count)}
                     </div>
                     <div className="text-[11px] text-[var(--muted)]">
                       {LEITNER_BOX_INTERVAL_LABELS[box]}
@@ -402,7 +404,7 @@ export const FlashcardsDeck: React.FC<FlashcardsDeckProps> = ({ leitner, onAward
                         ARABIC_NOUNS.card
                       )}`
                     : dueCount > 0
-                    ? `بقي ${formatArabicCount(dueCount, ARABIC_NOUNS.dueCard)} في الصندوق 1 يمكنك مراجعتها الآن.`
+                    ? `بقي ${formatArabicCount(dueCount, ARABIC_NOUNS.dueCard)} في الصندوق ١ يمكنك مراجعتها الآن.`
                     : 'تمت جدولة جميع البطاقات وفق نظام لايتنر.'}
                 </p>
               </div>
@@ -411,19 +413,19 @@ export const FlashcardsDeck: React.FC<FlashcardsDeckProps> = ({ leitner, onAward
                 <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3">
                   <div className="text-[11px] text-[var(--muted)]">تمت مراجعتها</div>
                   <div className="text-xl font-bold text-[var(--fg)] tabular-nums">
-                    {sessionQueue.length}
+                    {toArabicDigits(sessionQueue.length)}
                   </div>
                 </div>
                 <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3">
                   <div className="text-[11px] text-[var(--muted)]">تمت ترقيتها</div>
                   <div className="text-xl font-bold text-[var(--idgham)] tabular-nums">
-                    {promotedIds.length}
+                    {toArabicDigits(promotedIds.length)}
                   </div>
                 </div>
                 <div className="rounded-xl border border-[var(--line)] bg-[var(--bg)] p-3">
                   <div className="text-[11px] text-[var(--muted)]">المتبقي اليوم</div>
                   <div className="text-xl font-bold text-[var(--gold)] tabular-nums">
-                    {dueCount}
+                    {toArabicDigits(dueCount)}
                   </div>
                 </div>
               </div>
@@ -440,34 +442,34 @@ export const FlashcardsDeck: React.FC<FlashcardsDeckProps> = ({ leitner, onAward
                         <div className="flex flex-wrap items-center justify-between gap-2 text-[var(--muted)]">
                           <span>إتمام جلسة المراجعة اليومية</span>
                           <span className="font-bold text-[var(--fg)] tabular-nums">
-                            +{sessionXpResult.baseXp} XP
+                            <bdi dir="ltr">+{toArabicDigits(sessionXpResult.baseXp)} XP</bdi>
                           </span>
                         </div>
                         {sessionXpResult.masteryXp > 0 && (
                           <div className="flex flex-wrap items-center justify-between gap-2 text-[var(--muted)]">
                             <span>
-                              بطاقات متقنة ({sessionXpResult.promotedCount} × +
-                              {LEITNER_XP_PER_PROMOTED_CARD} XP)
+                              بطاقات متقنة ({toArabicDigits(sessionXpResult.promotedCount)} ×{' '}
+                              <bdi dir="ltr">+{toArabicDigits(LEITNER_XP_PER_PROMOTED_CARD)} XP</bdi>)
                             </span>
                             <span className="font-bold text-[var(--fg)] tabular-nums">
-                              +{sessionXpResult.masteryXp} XP
+                              <bdi dir="ltr">+{toArabicDigits(sessionXpResult.masteryXp)} XP</bdi>
                             </span>
                           </div>
                         )}
                         <div className="pt-2 mt-1 border-t border-[var(--line)] flex flex-wrap items-center justify-between gap-2 font-bold text-[var(--fg)]">
                           <span>المجموع</span>
                           <span className="text-[var(--gold)] tabular-nums">
-                            +{sessionXpResult.totalXp} XP
+                            <bdi dir="ltr">+{toArabicDigits(sessionXpResult.totalXp)} XP</bdi>
                           </span>
                         </div>
                       </div>
                       <p className="text-[11px] text-[var(--muted)] leading-relaxed pt-1">
-                        مكافأة المراجعة اليومية تُمنح مرة واحدة في اليوم: +{LEITNER_DAILY_SESSION_BASE_XP} XP لإتمام الجلسة و +{LEITNER_XP_PER_PROMOTED_CARD} XP لكل بطاقة تمت ترقيتها (بحد أقصى +{LEITNER_MAX_DAILY_XP} XP يوميًا).
+                        مكافأة المراجعة اليومية تُمنح مرة واحدة في اليوم: +{toArabicDigits(LEITNER_DAILY_SESSION_BASE_XP)} XP لإتمام الجلسة و +{toArabicDigits(LEITNER_XP_PER_PROMOTED_CARD)} XP لكل بطاقة تمت ترقيتها (بحد أقصى +{toArabicDigits(LEITNER_MAX_DAILY_XP)} XP يوميًا).
                       </p>
                     </>
                   ) : (
                     <p className="text-xs text-[var(--muted)] leading-relaxed">
-                      تمت إضافة مكافأة المراجعة اليومية (+{sessionXpResult.alreadyClaimedAmount} XP) مسبقًا لهذا اليوم — جلسات التكرار الإضافية اليوم تُحتسب للمراجعة دون نقاط إضافية (+0 XP).
+                      تمت إضافة مكافأة المراجعة اليومية (+{toArabicDigits(sessionXpResult.alreadyClaimedAmount)} XP) مسبقًا لهذا اليوم — جلسات التكرار الإضافية اليوم تُحتسب للمراجعة دون نقاط إضافية (+٠ XP).
                     </p>
                   )}
                 </div>
@@ -481,7 +483,7 @@ export const FlashcardsDeck: React.FC<FlashcardsDeckProps> = ({ leitner, onAward
                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[var(--accent)] text-[var(--on-accent)] text-sm font-bold cursor-pointer min-h-[44px]"
                   >
                     <RotateCw className="w-4 h-4" />
-                    <span>مراجعة المتبقي اليوم ({dueCount})</span>
+                    <span>مراجعة المتبقي اليوم ({toArabicDigits(dueCount)})</span>
                   </button>
                 )}
 
@@ -524,7 +526,9 @@ export const FlashcardsDeck: React.FC<FlashcardsDeckProps> = ({ leitner, onAward
               {hasClaimedDailyXpToday && (
                 <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[var(--gold-soft)] text-[var(--gold)] text-xs font-bold">
                   <Sparkles className="w-3.5 h-3.5" />
-                  <span>تمت إضافة مكافأة اليوم (+{dailyXpClaimedAmount} XP)</span>
+                  <span>
+                    تمت إضافة مكافأة اليوم (<bdi dir="ltr">+{toArabicDigits(dailyXpClaimedAmount)} XP</bdi>)
+                  </span>
                 </div>
               )}
 
@@ -553,10 +557,10 @@ export const FlashcardsDeck: React.FC<FlashcardsDeckProps> = ({ leitner, onAward
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-bold px-2.5 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">
-                          تقدم الجلسة: {sessionStep} / {sessionQueue.length}
+                          تقدم الجلسة: {toArabicDigits(sessionStep)} / {toArabicDigits(sessionQueue.length)}
                         </span>
                         <span className="font-bold px-2.5 py-1 rounded-full bg-[var(--gold-soft)] text-[var(--gold)]">
-                          صندوق {cardBox} · {reviewCardItem.category}
+                          صندوق {toArabicDigits(cardBox)} · {reviewCardItem.category}
                         </span>
                         {currentReviewEntry.isRetry && (
                           <span className="font-bold px-2.5 py-1 rounded-full t-iqlab">
@@ -566,7 +570,7 @@ export const FlashcardsDeck: React.FC<FlashcardsDeckProps> = ({ leitner, onAward
                       </div>
 
                       <span className="font-semibold text-[var(--muted)] tabular-nums">
-                        البطاقة {sessionStep + 1} من {sessionQueue.length}
+                        البطاقة {toArabicDigits(sessionStep + 1)} من {toArabicDigits(sessionQueue.length)}
                       </span>
                     </div>
 
@@ -657,8 +661,8 @@ export const FlashcardsDeck: React.FC<FlashcardsDeckProps> = ({ leitner, onAward
                           <div className="text-sm sm:text-base font-bold">أعرفها</div>
                           <div className="text-[11px] opacity-90">
                             {cardBox < 5
-                              ? `إلى صندوق ${nextKnownBox} · ${LEITNER_BOX_INTERVAL_LABELS[nextKnownBox]}`
-                              : `تبقى في صندوق 5 · ${LEITNER_BOX_INTERVAL_LABELS[5]}`}
+                              ? `إلى صندوق ${toArabicDigits(nextKnownBox)} · ${LEITNER_BOX_INTERVAL_LABELS[nextKnownBox]}`
+                              : `تبقى في صندوق ٥ · ${LEITNER_BOX_INTERVAL_LABELS[5]}`}
                           </div>
                         </div>
                         <CheckCircle2 className="w-5 h-5 shrink-0" />
@@ -673,8 +677,8 @@ export const FlashcardsDeck: React.FC<FlashcardsDeckProps> = ({ leitner, onAward
                           <div className="text-sm sm:text-base font-bold">لا أعرفها</div>
                           <div className="text-[11px] opacity-90">
                             {currentReviewEntry.isRetry
-                              ? 'عودة للصندوق 1 · مستحقة اليوم'
-                              : 'عودة للصندوق 1 · تُعاد مرة واحدة في الجلسة'}
+                              ? 'عودة للصندوق ١ · مستحقة اليوم'
+                              : 'عودة للصندوق ١ · تُعاد مرة واحدة في الجلسة'}
                           </div>
                         </div>
                         <XCircle className="w-5 h-5 shrink-0" />

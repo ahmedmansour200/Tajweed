@@ -21,7 +21,7 @@ import type { DailyChallengeController } from '../../hooks/useDailyChallenge';
 import type { GameStatsState } from '../../hooks/useGameStats';
 import { chapterPath, gamePath, ROUTES } from '../../routes';
 import type { ChapterCategory } from '../../types/tajweed';
-import { ARABIC_NOUNS, formatArabicCount } from '../../utils/arabicPlural';
+import { ARABIC_NOUNS, formatArabicCount, formatArabicPercent, toArabicDigits } from '../../utils/arabicPlural';
 import { DAILY_CHALLENGE_QUESTION_COUNT } from '../../utils/dailyChallengeGenerator';
 
 interface BentoHomeProps {
@@ -113,15 +113,15 @@ export const BentoHome: React.FC<BentoHomeProps> = React.memo(
                   تقدم المراجعة
                 </span>
                 <div className="text-3xl font-bold text-[var(--accent)] mt-1">
-                  {completedCount}{' '}
-                  <span className="text-lg text-[var(--muted)]">/ {totalChapters}</span>
+                  {toArabicDigits(completedCount)}{' '}
+                  <span className="text-lg text-[var(--muted)]">/ {toArabicDigits(totalChapters)}</span>
                 </div>
                 <p className="text-xs text-[var(--muted)] mt-1">
                   أبواب مُراجعة ومحفوظة تلقائيًا
                 </p>
               </div>
               <div className="w-11 h-11 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)] grid place-items-center font-bold text-sm">
-                {percentage}%
+                {formatArabicPercent(percentage)}
               </div>
             </div>
 
@@ -170,11 +170,11 @@ export const BentoHome: React.FC<BentoHomeProps> = React.memo(
                     </span>
                     <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-0.5 rounded-full bg-[var(--gold-soft)] text-[var(--gold)]">
                       <Sparkles className="w-3 h-3" />
-                      <span>{gameStats.totalXp} XP</span>
+                      <bdi dir="ltr">{toArabicDigits(gameStats.totalXp)} XP</bdi>
                     </span>
                     <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-0.5 rounded-full t-iqlab">
                       <Flame className="w-3 h-3" />
-                      <span>أطول سلسلة: {gameStats.bestStreak}</span>
+                      <span>أطول سلسلة: {toArabicDigits(gameStats.bestStreak)}</span>
                     </span>
                   </div>
                   <h2 className="font-display text-2xl sm:text-3xl font-bold text-[var(--fg)] mt-1.5">
@@ -218,9 +218,9 @@ export const BentoHome: React.FC<BentoHomeProps> = React.memo(
               const answeredCount = dailyInProgress?.answers.length ?? 0;
               const statusText =
                 dailyStatus === 'completed' && todayResult
-                  ? `مكتمل اليوم · ${todayResult.correctCount} من ${todayResult.totalCount} (${todayResult.score} نقطة)`
+                  ? `مكتمل اليوم · ${toArabicDigits(todayResult.correctCount)} من ${toArabicDigits(todayResult.totalCount)} (${toArabicDigits(todayResult.score)} نقطة)`
                   : dailyStatus === 'in_progress'
-                  ? `قيد التقدم · ${answeredCount} من ${formatArabicCount(
+                  ? `قيد التقدم · ${toArabicDigits(answeredCount)} من ${formatArabicCount(
                       DAILY_CHALLENGE_QUESTION_COUNT,
                       ARABIC_NOUNS.questionGenitive
                     )}`
@@ -360,7 +360,7 @@ export const BentoHome: React.FC<BentoHomeProps> = React.memo(
         <section aria-label="أبواب الكتاب الستة عشر">
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
             <h2 className="text-lg sm:text-xl font-bold text-[var(--fg)]">
-              أبواب الكتاب ({filteredChapters.length})
+              أبواب الكتاب ({toArabicDigits(filteredChapters.length)})
             </h2>
 
             <div

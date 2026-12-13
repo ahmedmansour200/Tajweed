@@ -20,7 +20,7 @@ import {
 } from '../../data/gamesData';
 import { GAMES_META_BY_ID, type GameId } from '../../data/gamesMeta';
 import type { StoredMistake } from '../../hooks/useMistakes';
-import { ARABIC_NOUNS, formatArabicCount } from '../../utils/arabicPlural';
+import { ARABIC_NOUNS, formatArabicCount, toArabicDigits } from '../../utils/arabicPlural';
 
 interface MistakesReviewProps {
   mistakes: StoredMistake[];
@@ -156,11 +156,11 @@ export const MistakesReview: React.FC<MistakesReviewProps> = ({
 
           <div className="flex items-center gap-2 text-xs font-bold">
             <span className="px-3 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">
-              سؤال {currentIdx + 1} من {reviewQueue.length}
+              سؤال {toArabicDigits(currentIdx + 1)} من {toArabicDigits(reviewQueue.length)}
             </span>
             <span className="px-3 py-1 rounded-full bg-[var(--gold-soft)] text-[var(--gold)] inline-flex items-center gap-1">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>+{sessionXp} XP</span>
+              <bdi dir="ltr">+{toArabicDigits(sessionXp)} XP</bdi>
             </span>
           </div>
         </div>
@@ -257,7 +257,7 @@ export const MistakesReview: React.FC<MistakesReviewProps> = ({
                   {isCorrect ? (
                     <>
                       <CheckCircle2 className="w-4 h-4 shrink-0" />
-                      <span>أحسنت! أُزيل هذا السؤال من قائمة أخطائك (+15 XP)</span>
+                      <span>أحسنت! أُزيل هذا السؤال من قائمة أخطائك (<bdi dir="ltr">+١٥ XP</bdi>)</span>
                     </>
                   ) : (
                     <>
@@ -303,7 +303,7 @@ export const MistakesReview: React.FC<MistakesReviewProps> = ({
           انتهت جولة مراجعة الأخطاء
         </h2>
         <p className="text-sm sm:text-base text-[var(--muted)]">
-          أتقنت {resolvedCount} من أصل {formatArabicCount(reviewQueue.length, ARABIC_NOUNS.questionGenitive)}، واكتسبت +{sessionXp} XP.
+          أتقنت {toArabicDigits(resolvedCount)} من أصل {formatArabicCount(reviewQueue.length, ARABIC_NOUNS.questionGenitive)}، واكتسبت <bdi dir="ltr">+{toArabicDigits(sessionXp)} XP</bdi>.
         </p>
         <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
           <button
@@ -336,7 +336,7 @@ export const MistakesReview: React.FC<MistakesReviewProps> = ({
             </h1>
             {mistakes.length > 0 && (
               <span className="text-xs font-bold px-2.5 py-0.5 rounded-full t-madd">
-                {mistakes.length}
+                {toArabicDigits(mistakes.length)}
               </span>
             )}
           </div>
@@ -353,7 +353,7 @@ export const MistakesReview: React.FC<MistakesReviewProps> = ({
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--accent)] text-[var(--on-accent)] text-sm font-bold cursor-pointer min-h-[44px]"
             >
               <Play className="w-4 h-4" />
-              <span>مراجعة أخطائي ({mistakes.length})</span>
+              <span>مراجعة أخطائي ({toArabicDigits(mistakes.length)})</span>
             </button>
 
             {!confirmClear ? (
@@ -421,7 +421,7 @@ export const MistakesReview: React.FC<MistakesReviewProps> = ({
                     {meta.title}
                   </span>
                   <span className="text-xs text-[var(--muted)]">
-                    ({items.length})
+                    ({toArabicDigits(items.length)})
                   </span>
                 </div>
 
@@ -439,7 +439,7 @@ export const MistakesReview: React.FC<MistakesReviewProps> = ({
                           {m.prompt}
                         </p>
                         <span className="text-[11px] font-bold px-2 py-0.5 rounded-full t-madd shrink-0">
-                          ×{m.wrongCount}
+                          ×{toArabicDigits(m.wrongCount)}
                         </span>
                       </div>
 
@@ -477,7 +477,7 @@ export const MistakesReview: React.FC<MistakesReviewProps> = ({
                           <span>مراجعة الدرس</span>
                         </Link>
                         <span className="text-[11px] text-[var(--muted)]">
-                          {new Date(m.lastMissedAt).toLocaleDateString('ar-EG')}
+                          {toArabicDigits(new Date(m.lastMissedAt).toLocaleDateString('ar-EG'))}
                         </span>
                       </div>
                     </article>

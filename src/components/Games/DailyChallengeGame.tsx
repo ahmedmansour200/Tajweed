@@ -19,7 +19,7 @@ import {
   type DailyHistoryEntry,
 } from '../../hooks/useDailyChallenge';
 import type { RecordMistakeInput } from '../../hooks/useMistakes';
-import { ARABIC_NOUNS, formatArabicCount } from '../../utils/arabicPlural';
+import { ARABIC_NOUNS, formatArabicCount, formatArabicPercent, toArabicDigits } from '../../utils/arabicPlural';
 import type { DailyQuestionItem } from '../../utils/dailyChallengeGenerator';
 import { formatArabicDateShort } from '../../utils/localDate';
 
@@ -50,7 +50,7 @@ const HistoryStrip: React.FC<{ history: DailyHistoryEntry[] }> = ({ history }) =
         <h3 className="text-sm font-bold text-[var(--fg)]">سجل آخر ٧ أيام</h3>
       </div>
       <span className="text-[11px] text-[var(--muted)]">
-        {history.filter((h) => h.status === 'completed').length} / 7 مكتمل
+        {toArabicDigits(history.filter((h) => h.status === 'completed').length)} / {toArabicDigits(7)} مكتمل
       </span>
     </div>
 
@@ -81,7 +81,7 @@ const HistoryStrip: React.FC<{ history: DailyHistoryEntry[] }> = ({ history }) =
               <XCircle className="w-4 h-4 text-[var(--muted)] shrink-0" />
             )}
             <span className="text-[10px] font-bold tabular-nums text-[var(--muted)]">
-              {isDone ? `${entry.correctCount}/${entry.totalCount}` : isPending ? 'اليوم' : 'فائت'}
+              {isDone ? `${toArabicDigits(entry.correctCount)}/${toArabicDigits(entry.totalCount)}` : isPending ? 'اليوم' : 'فائت'}
             </span>
           </div>
         );
@@ -226,15 +226,17 @@ export const DailyChallengeGame: React.FC<DailyChallengeGameProps> = ({
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-3.5">
               <div className="text-xs text-[var(--muted)]">الدقة</div>
-              <div className="text-2xl font-bold text-[var(--accent)] mt-0.5">{accuracy}%</div>
+              <div className="text-2xl font-bold text-[var(--accent)] mt-0.5">
+                {formatArabicPercent(accuracy)}
+              </div>
             </div>
 
             <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-3.5">
               <div className="text-xs text-[var(--muted)]">الإجابات الصحيحة</div>
               <div className="text-2xl font-bold text-[var(--fg)] mt-0.5">
-                {todayResult.correctCount}{' '}
+                {toArabicDigits(todayResult.correctCount)}{' '}
                 <span className="text-sm font-medium text-[var(--muted)]">
-                  / {todayResult.totalCount}
+                  / {toArabicDigits(todayResult.totalCount)}
                 </span>
               </div>
             </div>
@@ -243,16 +245,18 @@ export const DailyChallengeGame: React.FC<DailyChallengeGameProps> = ({
               <div className="text-xs text-[var(--muted)]">النقاط المكتسبة</div>
               <div className="text-2xl font-bold text-[var(--gold)] mt-0.5 inline-flex items-center gap-1">
                 <Sparkles className="w-4 h-4" />
-                <span>+{todayResult.xpEarned} XP</span>
+                <bdi dir="ltr">+{toArabicDigits(todayResult.xpEarned)} XP</bdi>
               </div>
-              <div className="text-[11px] text-[var(--muted)]">النتيجة: {todayResult.score}</div>
+              <div className="text-[11px] text-[var(--muted)]">
+                النتيجة: {toArabicDigits(todayResult.score)}
+              </div>
             </div>
 
             <div className="rounded-2xl border border-[var(--line)] bg-[var(--bg)] p-3.5">
               <div className="text-xs text-[var(--muted)]">أعلى سلسلة</div>
               <div className="text-2xl font-bold text-[var(--iqlab)] mt-0.5 inline-flex items-center gap-1">
                 <Flame className="w-4 h-4" />
-                <span>{todayResult.maxStreak}</span>
+                <span>{toArabicDigits(todayResult.maxStreak)}</span>
               </div>
             </div>
           </div>
@@ -265,27 +269,28 @@ export const DailyChallengeGame: React.FC<DailyChallengeGameProps> = ({
             <div className="space-y-1.5 text-xs">
               <div className="flex flex-wrap items-center justify-between gap-2 text-[var(--muted)]">
                 <span>
-                  إجابات صحيحة ({todayResult.correctCount} × {DAILY_BASE_POINTS_PER_CORRECT} نقطة / +
-                  {DAILY_BASE_XP_PER_CORRECT} XP)
+                  إجابات صحيحة ({toArabicDigits(todayResult.correctCount)} × {toArabicDigits(DAILY_BASE_POINTS_PER_CORRECT)} نقطة /{' '}
+                  <bdi dir="ltr">+{toArabicDigits(DAILY_BASE_XP_PER_CORRECT)} XP</bdi>)
                 </span>
                 <span className="font-bold text-[var(--fg)] tabular-nums">
-                  +{basePoints} نقطة · +{baseXp} XP
+                  +{toArabicDigits(basePoints)} نقطة · <bdi dir="ltr">+{toArabicDigits(baseXp)} XP</bdi>
                 </span>
               </div>
               {streakBonusXp > 0 && (
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[var(--muted)]">
                   <span>
-                    مكافأة السلسلة 3+ (+{DAILY_STREAK_BONUS_POINTS} نقاط / +{DAILY_STREAK_BONUS_XP} XP)
+                    مكافأة السلسلة ٣+ (+{toArabicDigits(DAILY_STREAK_BONUS_POINTS)} نقاط /{' '}
+                    <bdi dir="ltr">+{toArabicDigits(DAILY_STREAK_BONUS_XP)} XP</bdi>)
                   </span>
                   <span className="font-bold text-[var(--fg)] tabular-nums">
-                    +{streakBonusPoints} نقطة · +{streakBonusXp} XP
+                    +{toArabicDigits(streakBonusPoints)} نقطة · <bdi dir="ltr">+{toArabicDigits(streakBonusXp)} XP</bdi>
                   </span>
                 </div>
               )}
               <div className="pt-2 mt-1 border-t border-[var(--line)] flex flex-wrap items-center justify-between gap-2 font-bold text-[var(--fg)]">
                 <span>المجموع</span>
                 <span className="text-[var(--gold)] tabular-nums">
-                  {todayResult.score} نقطة · +{todayResult.xpEarned} XP
+                  {toArabicDigits(todayResult.score)} نقطة · <bdi dir="ltr">+{toArabicDigits(todayResult.xpEarned)} XP</bdi>
                 </span>
               </div>
             </div>
@@ -329,7 +334,7 @@ export const DailyChallengeGame: React.FC<DailyChallengeGameProps> = ({
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full t-${meta.variant}`}>
-                      {idx + 1}. {q.badgeLabel}
+                      {toArabicDigits(idx + 1)}. {q.badgeLabel}
                     </span>
                     {q.context && (
                       <span className="text-xs text-[var(--muted)]">{q.context}</span>
@@ -402,7 +407,7 @@ export const DailyChallengeGame: React.FC<DailyChallengeGameProps> = ({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-bold px-2.5 py-1 rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">
-              تحدي اليوم · السؤال {activeQuestionIndex + 1} من {questions.length}
+              تحدي اليوم · السؤال {toArabicDigits(activeQuestionIndex + 1)} من {toArabicDigits(questions.length)}
             </span>
             <span className={`text-xs font-bold px-2.5 py-1 rounded-full t-${gameMeta.variant}`}>
               {activeQuestion.badgeLabel}
@@ -412,11 +417,11 @@ export const DailyChallengeGame: React.FC<DailyChallengeGameProps> = ({
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full t-iqlab">
               <Flame className="w-3.5 h-3.5" />
-              <span>{currentStreak}</span>
+              <span>{toArabicDigits(currentStreak)}</span>
             </span>
             <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-[var(--gold-soft)] text-[var(--gold)]">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>{currentScore}</span>
+              <span>{toArabicDigits(currentScore)}</span>
             </span>
           </div>
         </div>
@@ -500,7 +505,7 @@ export const DailyChallengeGame: React.FC<DailyChallengeGameProps> = ({
               >
                 <div className="flex items-center gap-2.5">
                   <span className="hidden sm:grid w-6 h-6 rounded-lg bg-[var(--surface)] border border-[var(--line)] text-xs text-[var(--muted)] place-items-center shrink-0">
-                    {idx + 1}
+                    {toArabicDigits(idx + 1)}
                   </span>
                   <span>{opt}</span>
                 </div>

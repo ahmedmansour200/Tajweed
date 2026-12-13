@@ -1,5 +1,6 @@
 import React from 'react';
 import { Hash, Minus, Plus } from 'lucide-react';
+import { toArabicDigits, toWesternDigits } from '../../utils/arabicPlural';
 
 interface QuestionCountSelectorProps {
   maxCount: number;
@@ -22,7 +23,9 @@ export const QuestionCountSelector: React.FC<QuestionCountSelectorProps> = ({
   const validPresets = presets.filter((p) => p >= 1 && p < safeMax);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const parsed = parseInt(e.target.value, 10);
+    const normalized = toWesternDigits(e.target.value).replace(/\D/g, '');
+    if (!normalized) return;
+    const parsed = parseInt(normalized, 10);
     if (Number.isNaN(parsed)) return;
     onChange(clamp(parsed));
   };
@@ -38,7 +41,7 @@ export const QuestionCountSelector: React.FC<QuestionCountSelectorProps> = ({
           <span>اختر عدد الأسئلة ({unitLabel})</span>
         </label>
         <span className="text-xs text-[var(--muted)]">
-          المتاح: ١ – {safeMax} {unitLabel}
+          المتاح: ١ – {toArabicDigits(safeMax)} {unitLabel}
         </span>
       </div>
 
@@ -58,7 +61,7 @@ export const QuestionCountSelector: React.FC<QuestionCountSelectorProps> = ({
                     : 'bg-[var(--surface)] border-[var(--line)] text-[var(--fg)] hover:border-[var(--accent)]'
                 }`}
               >
-                {preset}
+                {toArabicDigits(preset)}
               </button>
             );
           })}
@@ -72,7 +75,7 @@ export const QuestionCountSelector: React.FC<QuestionCountSelectorProps> = ({
                 : 'bg-[var(--surface)] border-[var(--line)] text-[var(--fg)] hover:border-[var(--accent)]'
             }`}
           >
-            الكل ({safeMax})
+            الكل ({toArabicDigits(safeMax)})
           </button>
         </div>
 
@@ -90,13 +93,12 @@ export const QuestionCountSelector: React.FC<QuestionCountSelectorProps> = ({
 
           <input
             id="question-count-input"
-            type="number"
-            min={1}
-            max={safeMax}
-            value={value}
+            type="text"
+            inputMode="numeric"
+            value={toArabicDigits(value)}
             onChange={handleInputChange}
             aria-label="تحديد عدد الأسئلة يدويًا"
-            className="w-12 text-center bg-transparent text-sm font-bold text-[var(--fg)] focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+            className="w-12 text-center bg-transparent text-sm font-bold text-[var(--fg)] focus:outline-none"
           />
 
           <button
