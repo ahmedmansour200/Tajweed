@@ -48,6 +48,30 @@ export const ARABIC_NOUNS = {
     plural: 'أخطاء',
     accusative: 'خطأً',
   },
+  card: {
+    singular: 'بطاقة واحدة',
+    dual: 'بطاقتان',
+    plural: 'بطاقات',
+    accusative: 'بطاقة',
+  },
+  dueCard: {
+    singular: 'بطاقة واحدة مستحقة اليوم',
+    dual: 'بطاقتان مستحقتان اليوم',
+    plural: 'بطاقات مستحقة اليوم',
+    accusative: 'بطاقة مستحقة اليوم',
+  },
+  day: {
+    singular: 'يوم واحد',
+    dual: 'يومان',
+    plural: 'أيام',
+    accusative: 'يومًا',
+  },
+  dayGenitive: {
+    singular: 'يوم واحد',
+    dual: 'يومين',
+    plural: 'أيام',
+    accusative: 'يومًا',
+  },
 } as const satisfies Record<string, ArabicNounForms>;
 
 export function formatArabicCount(count: number, forms: ArabicNounForms): string {

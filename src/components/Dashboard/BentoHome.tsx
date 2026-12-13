@@ -23,12 +23,14 @@ import type { GameStatsState } from '../../hooks/useGameStats';
 import { usePwaInstall } from '../../hooks/usePwaInstall';
 import { chapterPath, gamePath, ROUTES } from '../../routes';
 import type { ChapterCategory } from '../../types/tajweed';
+import { ARABIC_NOUNS, formatArabicCount } from '../../utils/arabicPlural';
 
 interface BentoHomeProps {
   completedCount: number;
   totalChapters: number;
   percentage: number;
   gameStats: GameStatsState;
+  flashcardsDueCount: number;
   isChapterComplete: (id: string) => boolean;
   onOpenSearch: () => void;
 }
@@ -55,6 +57,7 @@ export const BentoHome: React.FC<BentoHomeProps> = React.memo(
     totalChapters,
     percentage,
     gameStats,
+    flashcardsDueCount,
     isChapterComplete,
     onOpenSearch,
   }) => {
@@ -315,8 +318,21 @@ export const BentoHome: React.FC<BentoHomeProps> = React.memo(
               to={ROUTES.TOOL_FLASHCARDS}
               className="bento-card p-5 text-start hover:shadow-md hover:border-[var(--gold)]/50 transition-all group block"
             >
-              <div className="w-10 h-10 rounded-xl bg-[var(--gold-soft)] text-[var(--gold)] grid place-items-center mb-3">
-                <Sparkles className="w-5 h-5" />
+              <div className="flex items-center justify-between gap-2 mb-3">
+                <div className="w-10 h-10 rounded-xl bg-[var(--gold-soft)] text-[var(--gold)] grid place-items-center shrink-0">
+                  <Sparkles className="w-5 h-5" />
+                </div>
+                <span
+                  className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+                    flashcardsDueCount > 0
+                      ? 'bg-[var(--gold-soft)] text-[var(--gold)]'
+                      : 't-idgham'
+                  }`}
+                >
+                  {flashcardsDueCount > 0
+                    ? formatArabicCount(flashcardsDueCount, ARABIC_NOUNS.dueCard)
+                    : 'مكتمل اليوم ✓'}
+                </span>
               </div>
               <h3 className="font-bold text-base text-[var(--fg)] group-hover:text-[var(--gold)]">
                 بطاقات المراجعة السريعة

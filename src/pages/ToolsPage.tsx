@@ -6,7 +6,14 @@ import { FlashcardsDeck } from '../components/Interactive/FlashcardsDeck';
 import { LetterExplorer } from '../components/Interactive/LetterExplorer';
 import { MaddExplorer } from '../components/Interactive/MaddExplorer';
 import { COMPARISON_ROWS } from '../data/noonMeemData';
+import type { FlashcardsLeitnerController } from '../hooks/useFlashcardsLeitner';
 import { TOOL_ITEMS, type ToolId } from '../routes';
+import { ARABIC_NOUNS, formatArabicCount } from '../utils/arabicPlural';
+
+interface ToolsPageProps {
+  flashcardsLeitner: FlashcardsLeitnerController;
+  onAwardXp: (amount: number) => void;
+}
 
 const TOOL_ICON_MAP: Record<ToolId, React.ReactNode> = {
   letters: <Compass className="w-4 h-4 text-[var(--accent)]" />,
@@ -15,7 +22,10 @@ const TOOL_ICON_MAP: Record<ToolId, React.ReactNode> = {
   comparison: <Table2 className="w-4 h-4 text-[var(--izhar)]" />,
 };
 
-export const ToolsPage: React.FC = () => {
+export const ToolsPage: React.FC<ToolsPageProps> = ({
+  flashcardsLeitner,
+  onAwardXp,
+}) => {
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
       <header className="space-y-3">
@@ -37,10 +47,23 @@ export const ToolsPage: React.FC = () => {
             <Link
               key={tool.id}
               to={tool.path}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border border-[var(--line)] bg-[var(--surface)] text-xs font-bold text-[var(--fg)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[44px] rounded-full border border-[var(--line)] bg-[var(--surface)] text-xs font-bold text-[var(--fg)] hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors"
             >
               {TOOL_ICON_MAP[tool.id]}
               <span>{tool.shortTitle}</span>
+              {tool.id === 'flashcards' && (
+                <span
+                  className={`text-[11px] font-bold px-2 py-0.5 rounded-full ${
+                    flashcardsLeitner.dueCount > 0
+                      ? 'bg-[var(--gold-soft)] text-[var(--gold)]'
+                      : 't-idgham'
+                  }`}
+                >
+                  {flashcardsLeitner.dueCount > 0
+                    ? formatArabicCount(flashcardsLeitner.dueCount, ARABIC_NOUNS.dueCard)
+                    : 'مكتمل اليوم'}
+                </span>
+              )}
               <ArrowLeft className="w-3 h-3 opacity-70" />
             </Link>
           ))}
@@ -49,7 +72,7 @@ export const ToolsPage: React.FC = () => {
 
       <LetterExplorer defaultMode="noon" />
       <MaddExplorer />
-      <FlashcardsDeck />
+      <FlashcardsDeck leitner={flashcardsLeitner} onAwardXp={onAwardXp} />
 
       <section className="pt-2">
         <div className="flex items-center justify-between gap-2 mb-2">

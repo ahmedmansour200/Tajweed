@@ -8,6 +8,7 @@ import { Sidebar } from './components/Layout/Sidebar';
 import { TopBar } from './components/Layout/TopBar';
 import { CHAPTERS_INDEX, CHAPTERS_META_BY_ID } from './data/chaptersIndex';
 import { useFocusMode } from './hooks/useFocusMode';
+import { useFlashcardsLeitner } from './hooks/useFlashcardsLeitner';
 import { useGameStats } from './hooks/useGameStats';
 import { useMistakes } from './hooks/useMistakes';
 import { useProgress } from './hooks/useProgress';
@@ -68,6 +69,7 @@ export const App: React.FC = () => {
     resolveMistake,
     clearAllMistakes,
   } = useMistakes();
+  const flashcardsLeitner = useFlashcardsLeitner();
 
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
@@ -154,6 +156,7 @@ export const App: React.FC = () => {
                     totalChapters={totalChapters || CHAPTERS_INDEX.length}
                     percentage={percentage}
                     gameStats={gameStats}
+                    flashcardsDueCount={flashcardsLeitner.dueCount}
                     isChapterComplete={isChapterComplete}
                     onOpenSearch={openSearch}
                   />
@@ -173,10 +176,24 @@ export const App: React.FC = () => {
                   />
                 }
               />
-              <Route path={ROUTES.TOOLS} element={<ToolsPage />} />
+              <Route
+                path={ROUTES.TOOLS}
+                element={
+                  <ToolsPage
+                    flashcardsLeitner={flashcardsLeitner}
+                    onAwardXp={awardXp}
+                  />
+                }
+              />
               <Route
                 path="/tools/:toolId"
-                element={<ToolDetailPage onOpenSearch={openSearch} />}
+                element={
+                  <ToolDetailPage
+                    flashcardsLeitner={flashcardsLeitner}
+                    onAwardXp={awardXp}
+                    onOpenSearch={openSearch}
+                  />
+                }
               />
               <Route
                 path={ROUTES.GAMES}
