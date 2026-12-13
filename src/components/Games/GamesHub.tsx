@@ -5,6 +5,8 @@ import {
   ArrowRight,
   AudioWaveform,
   Award,
+  CalendarDays,
+  CheckCircle2,
   Flame,
   Gamepad2,
   Layers,
@@ -14,6 +16,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { GAMES_META, type GameId } from '../../data/gamesMeta';
+import type { DailyChallengeController } from '../../hooks/useDailyChallenge';
 import type {
   GameStatsState,
   PlayerRankInfo,
@@ -22,6 +25,8 @@ import type {
 } from '../../hooks/useGameStats';
 import type { RecordMistakeInput, StoredMistake } from '../../hooks/useMistakes';
 import { ARABIC_NOUNS, formatArabicCount } from '../../utils/arabicPlural';
+import { DAILY_CHALLENGE_QUESTION_COUNT } from '../../utils/dailyChallengeGenerator';
+import { DailyChallengeGame } from './DailyChallengeGame';
 import { HafsTrapsGame } from './HafsTrapsGame';
 import { LetterSorterGame } from './LetterSorterGame';
 import { MaddHarakatGame } from './MaddHarakatGame';
@@ -31,12 +36,16 @@ import { SpeedRuleGame } from './SpeedRuleGame';
 interface GamesHubProps {
   activeGameId: GameId | null;
   isMistakesView?: boolean;
+  isDailyView?: boolean;
   stats: GameStatsState;
   rank: PlayerRankInfo;
   mistakes: StoredMistake[];
+  dailyChallenge: DailyChallengeController;
   onSelectGame: (gameId: GameId | null) => void;
+  onOpenDaily: () => void;
   onOpenMistakes: () => void;
   onRecordResult: (input: RecordGameInput) => RecordGameOutcome;
+  onCompleteDaily: (xpEarned: number, maxStreak: number) => void;
   onRecordMistake: (input: RecordMistakeInput) => void;
   onResolveMistake: (key: string) => void;
   onClearMistakes: () => void;
@@ -53,12 +62,16 @@ const GAME_ICON_MAP: Record<GameId, React.ReactNode> = {
 export const GamesHub: React.FC<GamesHubProps> = ({
   activeGameId,
   isMistakesView = false,
+  isDailyView = false,
   stats,
   rank,
   mistakes,
+  dailyChallenge,
   onSelectGame,
+  onOpenDaily,
   onOpenMistakes,
   onRecordResult,
+  onCompleteDaily,
   onRecordMistake,
   onResolveMistake,
   onClearMistakes,
@@ -70,7 +83,7 @@ export const GamesHub: React.FC<GamesHubProps> = ({
   useEffect(() => {
     setIsRoundInProgress(false);
     setPendingExitAction(null);
-  }, [activeGameId, isMistakesView]);
+  }, [activeGameId, isMistakesView, isDailyView]);
 
   const requestConfirmedExit = (action: () => void) => {
     if (isRoundInProgress) {
@@ -126,6 +139,43 @@ export const GamesHub: React.FC<GamesHubProps> = ({
       </div>
     </div>
   ) : null;
+
+  if (isDailyView) {
+    return (
+      <div className="space-y-5 max-w-4xl mx-auto">
+        {exitConfirmModal}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            onClick={requestExitToHub}
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] text-xs sm:text-sm font-semibold text-[var(--fg)] hover:border-[var(--accent)] hover:text-[var(--accent)] cursor-pointer min-h-[44px]"
+          >
+            <ArrowRight className="w-4 h-4" />
+            <span>العودة لساحة الألعاب</span>
+          </button>
+
+          <div className="flex items-center gap-2">
+            <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-[var(--gold-soft)] text-[var(--gold)]">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>{stats.totalXp} XP</span>
+            </span>
+            <span className="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full t-iqlab">
+              <Flame className="w-3.5 h-3.5" />
+              <span>{stats.bestStreak}</span>
+            </span>
+          </div>
+        </div>
+
+        <DailyChallengeGame
+          daily={dailyChallenge}
+          onCompleteDaily={onCompleteDaily}
+          onRecordMistake={onRecordMistake}
+          onActiveRoundChange={setIsRoundInProgress}
+          onBackToHub={requestExitToHub}
+        />
+      </div>
+    );
+  }
 
   if (isMistakesView) {
     return (
@@ -297,6 +347,73 @@ export const GamesHub: React.FC<GamesHubProps> = ({
           </div>
         </div>
       </section>
+
+      {/* Daily Challenge Entry Card */}
+      {(() => {
+        const { status: dailyStatus, inProgress: dailyInProgress, todayResult } = dailyChallenge;
+        const answeredCount = dailyInProgress?.answers.length ?? 0;
+        const statusBadgeText =
+          dailyStatus === 'completed' && todayResult
+            ? `مكتمل اليوم · ${todayResult.correctCount} من ${todayResult.totalCount} (${todayResult.score} نقطة)`
+            : dailyStatus === 'in_progress'
+            ? `قيد التقدم · ${answeredCount} من ${formatArabicCount(
+                DAILY_CHALLENGE_QUESTION_COUNT,
+                ARABIC_NOUNS.questionGenitive
+              )}`
+            : `لم يبدأ بعد · ${formatArabicCount(
+                DAILY_CHALLENGE_QUESTION_COUNT,
+                ARABIC_NOUNS.question
+              )}`;
+
+        const actionLabel =
+          dailyStatus === 'completed'
+            ? 'عرض النتيجة والإجابات'
+            : dailyStatus === 'in_progress'
+            ? 'متابعة التحدي'
+            : 'ابدأ تحدي اليوم';
+
+        return (
+          <button
+            type="button"
+            onClick={onOpenDaily}
+            className="w-full bento-card p-4 sm:p-5 text-start border-[var(--gold)]/40 hover:shadow-md hover:border-[var(--gold)] transition-all cursor-pointer flex flex-wrap items-center justify-between gap-3 group"
+          >
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="w-11 h-11 rounded-2xl bg-[var(--gold-soft)] text-[var(--gold)] grid place-items-center shrink-0">
+                {dailyStatus === 'completed' ? (
+                  <CheckCircle2 className="w-5 h-5 text-[var(--idgham)]" />
+                ) : (
+                  <CalendarDays className="w-5 h-5" />
+                )}
+              </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h2 className="font-bold text-base sm:text-lg text-[var(--fg)] group-hover:text-[var(--gold)]">
+                    تحدي اليوم
+                  </h2>
+                  <span
+                    className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
+                      dailyStatus === 'completed'
+                        ? 't-idgham'
+                        : 'bg-[var(--gold-soft)] text-[var(--gold)]'
+                    }`}
+                  >
+                    {statusBadgeText}
+                  </span>
+                </div>
+                <p className="text-xs sm:text-sm text-[var(--muted)] mt-0.5">
+                  ٥ أسئلة يومية متجددة تمزج بين أنماط الألعاب المختلفة مع سجل آخر ٧ أيام.
+                </p>
+              </div>
+            </div>
+
+            <span className="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-[var(--gold)]">
+              <span>{actionLabel}</span>
+              <ArrowLeft className="w-4 h-4" />
+            </span>
+          </button>
+        );
+      })()}
 
       {/* My Mistakes Entry Card */}
       <button

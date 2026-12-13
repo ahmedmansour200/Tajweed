@@ -156,6 +156,27 @@ export function useGameStats() {
     return { isNewHighScore, isNewBestStreak };
   }, []);
 
+  const recordDailyChallengeResult = useCallback(
+    (xpEarned: number, maxStreak: number) => {
+      const safeXp = Math.max(0, Math.floor(xpEarned));
+      const safeStreak = Math.max(0, Math.floor(maxStreak));
+      const prev = statsRef.current;
+      const next: GameStatsState = {
+        ...prev,
+        totalXp: prev.totalXp + safeXp,
+        bestStreak: Math.max(prev.bestStreak, safeStreak),
+      };
+      statsRef.current = next;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage access errors
+      }
+      setStats(next);
+    },
+    []
+  );
+
   const awardXp = useCallback((xpAmount: number) => {
     const safeAmount = Math.max(0, Math.floor(xpAmount));
     if (safeAmount === 0) return;
@@ -190,6 +211,7 @@ export function useGameStats() {
     stats,
     rank,
     recordGameResult,
+    recordDailyChallengeResult,
     awardXp,
     resetStats,
   };

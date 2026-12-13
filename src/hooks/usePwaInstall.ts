@@ -5,6 +5,8 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>;
 }
 
+export type IosBrowserKind = 'safari' | 'alt-browser' | 'in-app-webview';
+
 const DISMISS_KEY = 'miftah-pwa-install-dismissed-v1';
 
 function checkStandalone(): boolean {
@@ -16,7 +18,7 @@ function checkStandalone(): boolean {
   return isMediaStandalone || nav.standalone === true;
 }
 
-function checkIosSafari(): boolean {
+function checkIsIosDevice(): boolean {
   if (typeof window === 'undefined') return false;
   const ua = window.navigator.userAgent || '';
   const maxTouchPoints = window.navigator.maxTouchPoints ?? 0;
@@ -24,15 +26,28 @@ function checkIosSafari(): boolean {
   const isLegacyIos =
     /iPad|iPhone|iPod/i.test(ua) && !('MSStream' in window);
   const isIpadOsDesktopUa = /Macintosh/i.test(ua) && maxTouchPoints > 1;
-  if (!isLegacyIos && !isIpadOsDesktopUa) return false;
+  return isLegacyIos || isIpadOsDesktopUa;
+}
 
-  const isOtherBrowserOrWebview =
-    /CriOS|FxiOS|EdgiOS|OPiOS|OPT|DuckDuckGo|GSA|FBAN|FBAV|Instagram|Line\/|MicroMessenger|Twitter|Snapchat/i.test(
-      ua
-    );
-  if (isOtherBrowserOrWebview) return false;
+function detectIosBrowser(): IosBrowserKind {
+  if (typeof window === 'undefined') return 'safari';
+  const ua = window.navigator.userAgent || '';
 
-  return /Version\//i.test(ua) && /Safari\//i.test(ua);
+  if (
+    /FBAN|FBAV|Instagram|Line\/|MicroMessenger|Twitter|Snapchat/i.test(ua)
+  ) {
+    return 'in-app-webview';
+  }
+
+  if (/CriOS|FxiOS|EdgiOS|OPiOS|OPT|DuckDuckGo|GSA/i.test(ua)) {
+    return 'alt-browser';
+  }
+
+  if (/Version\//i.test(ua) && /Safari\//i.test(ua)) {
+    return 'safari';
+  }
+
+  return 'alt-browser';
 }
 
 function readDismissed(): boolean {
@@ -48,7 +63,8 @@ export function usePwaInstall() {
     useState<BeforeInstallPromptEvent | null>(null);
   const [isInstalled, setIsInstalled] = useState<boolean>(checkStandalone);
   const [isDismissed, setIsDismissed] = useState<boolean>(readDismissed);
-  const [isIosSafari] = useState<boolean>(checkIosSafari);
+  const [isIosDevice] = useState<boolean>(checkIsIosDevice);
+  const [iosBrowser] = useState<IosBrowserKind>(detectIosBrowser);
 
   useEffect(() => {
     const media = window.matchMedia('(display-mode: standalone)');
@@ -101,10 +117,11 @@ export function usePwaInstall() {
   const canShowAndroidInstall =
     !isInstalled && !isDismissed && deferredPrompt !== null;
   const canShowIosHint =
-    !isInstalled && !isDismissed && deferredPrompt === null && isIosSafari;
+    !isInstalled && !isDismissed && deferredPrompt === null && isIosDevice;
 
   return {
     isInstalled,
+    iosBrowser,
     canShowAndroidInstall,
     canShowIosHint,
     promptInstall,

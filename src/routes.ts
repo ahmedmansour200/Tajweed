@@ -11,6 +11,7 @@ export const ROUTES = {
   TOOL_FLASHCARDS: '/tools/flashcards',
   TOOL_COMPARISON: '/tools/comparison',
   GAMES: '/games',
+  GAMES_DAILY: '/games/daily',
   GAMES_MISTAKES: '/games/mistakes',
 } as const;
 
@@ -126,6 +127,16 @@ export function getRouteMeta(pathname: string): RouteMeta {
     return {
       title: `ساحة الألعاب والتحديات · ${APP_NAME}`,
       breadcrumb: 'ساحة الألعاب والتحديات',
+      isHome: false,
+      isChapter: false,
+      activeNavKey: ROUTES.GAMES,
+    };
+  }
+
+  if (cleanPath === ROUTES.GAMES_DAILY) {
+    return {
+      title: `تحدي اليوم · ${APP_NAME}`,
+      breadcrumb: 'ساحة الألعاب / تحدي اليوم',
       isHome: false,
       isChapter: false,
       activeNavKey: ROUTES.GAMES,

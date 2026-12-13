@@ -2,6 +2,7 @@ import React from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { GamesHub } from '../components/Games/GamesHub';
 import { isGameId } from '../data/gamesMeta';
+import type { DailyChallengeController } from '../hooks/useDailyChallenge';
 import type {
   GameStatsState,
   PlayerRankInfo,
@@ -16,7 +17,9 @@ interface GamesPageProps {
   stats: GameStatsState;
   rank: PlayerRankInfo;
   mistakes: StoredMistake[];
+  dailyChallenge: DailyChallengeController;
   onRecordResult: (input: RecordGameInput) => RecordGameOutcome;
+  onCompleteDaily: (xpEarned: number, maxStreak: number) => void;
   onRecordMistake: (input: RecordMistakeInput) => void;
   onResolveMistake: (key: string) => void;
   onClearMistakes: () => void;
@@ -28,7 +31,9 @@ export const GamesPage: React.FC<GamesPageProps> = ({
   stats,
   rank,
   mistakes,
+  dailyChallenge,
   onRecordResult,
+  onCompleteDaily,
   onRecordMistake,
   onResolveMistake,
   onClearMistakes,
@@ -40,21 +45,26 @@ export const GamesPage: React.FC<GamesPageProps> = ({
   const navigate = useNavigate();
 
   const isMistakesView = location.pathname === ROUTES.GAMES_MISTAKES;
+  const isDailyView = location.pathname === ROUTES.GAMES_DAILY;
 
-  if (!isMistakesView && gameId !== undefined && !isGameId(gameId)) {
+  if (!isMistakesView && !isDailyView && gameId !== undefined && !isGameId(gameId)) {
     return <NotFoundPage onOpenSearch={onOpenSearch} />;
   }
 
   return (
     <GamesHub
-      activeGameId={!isMistakesView && gameId && isGameId(gameId) ? gameId : null}
+      activeGameId={!isMistakesView && !isDailyView && gameId && isGameId(gameId) ? gameId : null}
       isMistakesView={isMistakesView}
+      isDailyView={isDailyView}
       stats={stats}
       rank={rank}
       mistakes={mistakes}
+      dailyChallenge={dailyChallenge}
       onSelectGame={(nextId) => navigate(nextId ? gamePath(nextId) : ROUTES.GAMES)}
+      onOpenDaily={() => navigate(ROUTES.GAMES_DAILY)}
       onOpenMistakes={() => navigate(ROUTES.GAMES_MISTAKES)}
       onRecordResult={onRecordResult}
+      onCompleteDaily={onCompleteDaily}
       onRecordMistake={onRecordMistake}
       onResolveMistake={onResolveMistake}
       onClearMistakes={onClearMistakes}

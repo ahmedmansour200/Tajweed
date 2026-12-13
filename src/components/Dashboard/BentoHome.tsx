@@ -5,25 +5,24 @@ import {
   ArrowLeft,
   AudioWaveform,
   BookOpen,
+  CalendarDays,
   CheckCircle2,
   Compass,
-  Download,
   Flame,
   Gamepad2,
   Layers,
   Search,
-  Share,
   Sparkles,
-  X,
   Zap,
 } from 'lucide-react';
 import { CATEGORY_TABS, CHAPTERS_INDEX } from '../../data/chaptersIndex';
 import { GAMES_META, type GameId } from '../../data/gamesMeta';
+import type { DailyChallengeController } from '../../hooks/useDailyChallenge';
 import type { GameStatsState } from '../../hooks/useGameStats';
-import { usePwaInstall } from '../../hooks/usePwaInstall';
 import { chapterPath, gamePath, ROUTES } from '../../routes';
 import type { ChapterCategory } from '../../types/tajweed';
 import { ARABIC_NOUNS, formatArabicCount } from '../../utils/arabicPlural';
+import { DAILY_CHALLENGE_QUESTION_COUNT } from '../../utils/dailyChallengeGenerator';
 
 interface BentoHomeProps {
   completedCount: number;
@@ -31,6 +30,7 @@ interface BentoHomeProps {
   percentage: number;
   gameStats: GameStatsState;
   flashcardsDueCount: number;
+  dailyChallenge: DailyChallengeController;
   isChapterComplete: (id: string) => boolean;
   onOpenSearch: () => void;
 }
@@ -58,16 +58,11 @@ export const BentoHome: React.FC<BentoHomeProps> = React.memo(
     percentage,
     gameStats,
     flashcardsDueCount,
+    dailyChallenge,
     isChapterComplete,
     onOpenSearch,
   }) => {
     const [activeCategory, setActiveCategory] = useState<ChapterCategory>('الكل');
-    const {
-      canShowAndroidInstall,
-      canShowIosHint,
-      promptInstall,
-      dismissInstall,
-    } = usePwaInstall();
 
     const filteredChapters = useMemo(
       () =>
@@ -79,56 +74,6 @@ export const BentoHome: React.FC<BentoHomeProps> = React.memo(
 
     return (
       <div className="space-y-8">
-        {(canShowAndroidInstall || canShowIosHint) && (
-          <section
-            aria-label="تثبيت التطبيق"
-            className="bento-card p-4 sm:p-5 border-[var(--accent)]/35 flex flex-wrap items-center justify-between gap-3"
-          >
-            <div className="flex items-center gap-3 min-w-0">
-              <div className="w-11 h-11 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)] grid place-items-center shrink-0">
-                {canShowIosHint ? (
-                  <Share className="w-5 h-5" />
-                ) : (
-                  <Download className="w-5 h-5" />
-                )}
-              </div>
-              <div className="min-w-0">
-                <h2 className="text-sm sm:text-base font-bold text-[var(--fg)]">
-                  {canShowIosHint
-                    ? 'أضف «مفتاح التلاوة» إلى الشاشة الرئيسية'
-                    : 'ثبّت التطبيق على هاتفك'}
-                </h2>
-                <p className="text-xs text-[var(--muted)] mt-0.5">
-                  {canShowIosHint
-                    ? 'اضغط على زر المشاركة في Safari ثم اختر «إضافة إلى الشاشة الرئيسية» للتصفح دون إنترنت.'
-                    : 'افتح جميع الأبواب والألعاب فورًا دون اتصال بالإنترنت وبواجهة مستقلة.'}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2 shrink-0 ms-auto">
-              {canShowAndroidInstall && (
-                <button
-                  type="button"
-                  onClick={() => void promptInstall()}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--accent)] text-[var(--on-accent)] text-xs sm:text-sm font-bold cursor-pointer hover:opacity-95 min-h-[44px]"
-                >
-                  <Download className="w-4 h-4" />
-                  <span>تثبيت التطبيق</span>
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={dismissInstall}
-                aria-label="إخفاء دعوة التثبيت"
-                className="w-11 h-11 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-[var(--muted)] hover:text-[var(--fg)] grid place-items-center cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-          </section>
-        )}
-
         {/* Row 1: Hero Bento (2 cols) + Progress Tracker Bento (1 col) */}
         <section className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div className="lg:col-span-2 bento-card p-6 sm:p-7 flex flex-col justify-between gap-5">
@@ -265,6 +210,73 @@ export const BentoHome: React.FC<BentoHomeProps> = React.memo(
                 </Link>
               ))}
             </div>
+
+            {/* Daily Challenge Entry Card */}
+            {(() => {
+              const { status: dailyStatus, inProgress: dailyInProgress, todayResult } =
+                dailyChallenge;
+              const answeredCount = dailyInProgress?.answers.length ?? 0;
+              const statusText =
+                dailyStatus === 'completed' && todayResult
+                  ? `مكتمل اليوم · ${todayResult.correctCount} من ${todayResult.totalCount} (${todayResult.score} نقطة)`
+                  : dailyStatus === 'in_progress'
+                  ? `قيد التقدم · ${answeredCount} من ${formatArabicCount(
+                      DAILY_CHALLENGE_QUESTION_COUNT,
+                      ARABIC_NOUNS.questionGenitive
+                    )}`
+                  : `لم يبدأ بعد · ${formatArabicCount(
+                      DAILY_CHALLENGE_QUESTION_COUNT,
+                      ARABIC_NOUNS.question
+                    )}`;
+
+              const ctaText =
+                dailyStatus === 'completed'
+                  ? 'عرض النتيجة'
+                  : dailyStatus === 'in_progress'
+                  ? 'متابعة التحدي'
+                  : 'ابدأ تحدي اليوم';
+
+              return (
+                <Link
+                  to={ROUTES.GAMES_DAILY}
+                  className="rounded-2xl border border-[var(--gold)]/35 bg-[var(--surface)] p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3 hover:border-[var(--gold)] transition-colors group"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-xl bg-[var(--gold-soft)] text-[var(--gold)] grid place-items-center shrink-0">
+                      {dailyStatus === 'completed' ? (
+                        <CheckCircle2 className="w-5 h-5 text-[var(--idgham)]" />
+                      ) : (
+                        <CalendarDays className="w-5 h-5" />
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-bold text-sm sm:text-base text-[var(--fg)] group-hover:text-[var(--gold)]">
+                          تحدي اليوم
+                        </span>
+                        <span
+                          className={`text-[11px] font-bold px-2.5 py-0.5 rounded-full ${
+                            dailyStatus === 'completed'
+                              ? 't-idgham'
+                              : 'bg-[var(--gold-soft)] text-[var(--gold)]'
+                          }`}
+                        >
+                          {statusText}
+                        </span>
+                      </div>
+                      <p className="text-xs text-[var(--muted)] mt-0.5">
+                        ٥ أسئلة يومية متجددة تجمع بين أنماط الألعاب المختلفة
+                      </p>
+                    </div>
+                  </div>
+
+                  <span className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[44px] rounded-xl bg-[var(--gold-soft)] text-[var(--gold)] text-xs sm:text-sm font-bold shrink-0">
+                    <span>{ctaText}</span>
+                    <ArrowLeft className="w-4 h-4" />
+                  </span>
+                </Link>
+              );
+            })()}
           </div>
         </section>
 

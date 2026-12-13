@@ -3,11 +3,13 @@ import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-
 import { BentoHome } from './components/Dashboard/BentoHome';
 import { Footer } from './components/Layout/Footer';
 import { PageLoader } from './components/Layout/PageLoader';
+import { PwaInstallBanner } from './components/Layout/PwaInstallBanner';
 import { PwaStatusBar } from './components/Layout/PwaStatusBar';
 import { Sidebar } from './components/Layout/Sidebar';
 import { TopBar } from './components/Layout/TopBar';
 import { CHAPTERS_INDEX, CHAPTERS_META_BY_ID } from './data/chaptersIndex';
 import { useFocusMode } from './hooks/useFocusMode';
+import { useDailyChallenge } from './hooks/useDailyChallenge';
 import { useFlashcardsLeitner } from './hooks/useFlashcardsLeitner';
 import { useGameStats } from './hooks/useGameStats';
 import { useMistakes } from './hooks/useMistakes';
@@ -61,6 +63,7 @@ export const App: React.FC = () => {
     stats: gameStats,
     rank: playerRank,
     recordGameResult,
+    recordDailyChallengeResult,
     awardXp,
   } = useGameStats();
   const {
@@ -70,6 +73,7 @@ export const App: React.FC = () => {
     clearAllMistakes,
   } = useMistakes();
   const flashcardsLeitner = useFlashcardsLeitner();
+  const dailyChallenge = useDailyChallenge();
 
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
@@ -146,6 +150,7 @@ export const App: React.FC = () => {
         />
 
         <main className="flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8 min-w-0">
+          <PwaInstallBanner isHome={routeMeta.isHome} isFocusMode={isFocusMode} />
           <Suspense fallback={<PageLoader />}>
             <Routes>
               <Route
@@ -157,6 +162,7 @@ export const App: React.FC = () => {
                     percentage={percentage}
                     gameStats={gameStats}
                     flashcardsDueCount={flashcardsLeitner.dueCount}
+                    dailyChallenge={dailyChallenge}
                     isChapterComplete={isChapterComplete}
                     onOpenSearch={openSearch}
                   />
@@ -202,7 +208,27 @@ export const App: React.FC = () => {
                     stats={gameStats}
                     rank={playerRank}
                     mistakes={mistakes}
+                    dailyChallenge={dailyChallenge}
                     onRecordResult={recordGameResult}
+                    onCompleteDaily={recordDailyChallengeResult}
+                    onRecordMistake={recordMistake}
+                    onResolveMistake={resolveMistake}
+                    onClearMistakes={clearAllMistakes}
+                    onAwardXp={awardXp}
+                    onOpenSearch={openSearch}
+                  />
+                }
+              />
+              <Route
+                path={ROUTES.GAMES_DAILY}
+                element={
+                  <GamesPage
+                    stats={gameStats}
+                    rank={playerRank}
+                    mistakes={mistakes}
+                    dailyChallenge={dailyChallenge}
+                    onRecordResult={recordGameResult}
+                    onCompleteDaily={recordDailyChallengeResult}
                     onRecordMistake={recordMistake}
                     onResolveMistake={resolveMistake}
                     onClearMistakes={clearAllMistakes}
@@ -218,7 +244,9 @@ export const App: React.FC = () => {
                     stats={gameStats}
                     rank={playerRank}
                     mistakes={mistakes}
+                    dailyChallenge={dailyChallenge}
                     onRecordResult={recordGameResult}
+                    onCompleteDaily={recordDailyChallengeResult}
                     onRecordMistake={recordMistake}
                     onResolveMistake={resolveMistake}
                     onClearMistakes={clearAllMistakes}
@@ -234,7 +262,9 @@ export const App: React.FC = () => {
                     stats={gameStats}
                     rank={playerRank}
                     mistakes={mistakes}
+                    dailyChallenge={dailyChallenge}
                     onRecordResult={recordGameResult}
+                    onCompleteDaily={recordDailyChallengeResult}
                     onRecordMistake={recordMistake}
                     onResolveMistake={resolveMistake}
                     onClearMistakes={clearAllMistakes}
