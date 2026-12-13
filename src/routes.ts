@@ -5,6 +5,7 @@ export const APP_NAME = 'مفتاح التلاوة';
 
 export const ROUTES = {
   HOME: '/',
+  BEGINNER: '/beginner',
   TOOLS: '/tools',
   TOOL_LETTERS: '/tools/letters',
   TOOL_MADD: '/tools/madd',
@@ -96,6 +97,16 @@ export function getRouteMeta(pathname: string): RouteMeta {
       isHome: true,
       isChapter: false,
       activeNavKey: ROUTES.HOME,
+    };
+  }
+
+  if (cleanPath === ROUTES.BEGINNER) {
+    return {
+      title: `مسار المبتدئ · ${APP_NAME}`,
+      breadcrumb: 'مسار المبتدئ',
+      isHome: false,
+      isChapter: false,
+      activeNavKey: ROUTES.BEGINNER,
     };
   }
 

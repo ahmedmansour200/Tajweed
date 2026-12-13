@@ -9,6 +9,7 @@ import { Sidebar } from './components/Layout/Sidebar';
 import { TopBar } from './components/Layout/TopBar';
 import { CHAPTERS_INDEX, CHAPTERS_META_BY_ID } from './data/chaptersIndex';
 import { useFocusMode } from './hooks/useFocusMode';
+import { useBeginnerPath } from './hooks/useBeginnerPath';
 import { useDailyChallenge } from './hooks/useDailyChallenge';
 import { useFlashcardsLeitner } from './hooks/useFlashcardsLeitner';
 import { useGameStats } from './hooks/useGameStats';
@@ -17,6 +18,7 @@ import { useProgress } from './hooks/useProgress';
 import { useTheme } from './hooks/useTheme';
 import { chapterPath, getRouteMeta, ROUTES } from './routes';
 import { GamesPage } from './pages/GamesPage';
+import { BeginnerPage } from './pages/BeginnerPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { ToolDetailPage } from './pages/ToolDetailPage';
 import { ToolsPage } from './pages/ToolsPage';
@@ -74,6 +76,7 @@ export const App: React.FC = () => {
   } = useMistakes();
   const flashcardsLeitner = useFlashcardsLeitner();
   const dailyChallenge = useDailyChallenge();
+  const beginnerPath = useBeginnerPath();
 
   const [isMobileDrawerOpen, setIsMobileDrawerOpen] = useState(false);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
@@ -163,12 +166,24 @@ export const App: React.FC = () => {
                     gameStats={gameStats}
                     flashcardsDueCount={flashcardsLeitner.dueCount}
                     dailyChallenge={dailyChallenge}
+                    beginnerCompletedCount={beginnerPath.completedCount}
+                    beginnerTotalCount={beginnerPath.totalLessons}
                     isChapterComplete={isChapterComplete}
                     onOpenSearch={openSearch}
                   />
                 }
               />
               <Route path="/home" element={<Navigate to={ROUTES.HOME} replace />} />
+              <Route
+                path={ROUTES.BEGINNER}
+                element={
+                  <BeginnerPage
+                    beginner={beginnerPath}
+                    onAwardXpAndStreak={recordDailyChallengeResult}
+                    onRecordMistake={recordMistake}
+                  />
+                }
+              />
               <Route
                 path="/chapters/:chapterId"
                 element={

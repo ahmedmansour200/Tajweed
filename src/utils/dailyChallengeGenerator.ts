@@ -192,3 +192,17 @@ export function generateDailyChallengeQuestions(dateKey: string): DailyQuestionI
 
   return seededShuffle(selected, rng);
 }
+
+export function resolveQuestionsByKeys(keys: readonly string[]): DailyQuestionItem[] {
+  const rng = createMulberry32(fnv1a32('miftah-beginner-path'));
+  const pools = buildNormalizedPool(rng);
+  const byKey = new Map<string, DailyQuestionItem>();
+  for (const list of Object.values(pools)) {
+    for (const item of list) {
+      byKey.set(item.key, item);
+    }
+  }
+  return keys
+    .map((key) => byKey.get(key))
+    .filter((item): item is DailyQuestionItem => item !== undefined);
+}

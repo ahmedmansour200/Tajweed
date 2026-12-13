@@ -10,6 +10,7 @@ import {
   Compass,
   Flame,
   Gamepad2,
+  GraduationCap,
   Layers,
   Search,
   Sparkles,
@@ -31,6 +32,8 @@ interface BentoHomeProps {
   gameStats: GameStatsState;
   flashcardsDueCount: number;
   dailyChallenge: DailyChallengeController;
+  beginnerCompletedCount: number;
+  beginnerTotalCount: number;
   isChapterComplete: (id: string) => boolean;
   onOpenSearch: () => void;
 }
@@ -59,6 +62,8 @@ export const BentoHome: React.FC<BentoHomeProps> = React.memo(
     gameStats,
     flashcardsDueCount,
     dailyChallenge,
+    beginnerCompletedCount,
+    beginnerTotalCount,
     isChapterComplete,
     onOpenSearch,
   }) => {
@@ -153,6 +158,41 @@ export const BentoHome: React.FC<BentoHomeProps> = React.memo(
               </div>
             </div>
           </div>
+        </section>
+
+        {/* Row 1.5: Beginner Path Prominent Entry Card */}
+        <section aria-label="مسار المبتدئ">
+          <Link
+            to={ROUTES.BEGINNER}
+            className="bento-card p-5 sm:p-6 border-[var(--accent)]/35 hover:border-[var(--accent)] hover:shadow-md transition-all flex flex-wrap items-center justify-between gap-4 group block"
+          >
+            <div className="flex items-start gap-3.5 min-w-0">
+              <div className="w-12 h-12 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)] grid place-items-center shrink-0">
+                <GraduationCap className="w-6 h-6" />
+              </div>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[var(--accent-soft)] text-[var(--accent)]">
+                    ابدأ من الصفر
+                  </span>
+                  <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[var(--gold-soft)] text-[var(--gold)]">
+                    أكملت {toArabicDigits(beginnerCompletedCount)} من {toArabicDigits(beginnerTotalCount)}
+                  </span>
+                </div>
+                <h2 className="font-display text-xl sm:text-2xl font-bold text-[var(--fg)] group-hover:text-[var(--accent)] mt-1">
+                  مسار المبتدئ: رحلة منظمة في {toArabicDigits(beginnerTotalCount)} درسًا
+                </h2>
+                <p className="text-xs sm:text-sm text-[var(--muted)] mt-0.5">
+                  لا تَتُه بين الأبواب الستة عشر — ابدأ باختبار تحديد المستوى ثم تعلّم الأساسيات خطوة بخطوة.
+                </p>
+              </div>
+            </div>
+
+            <span className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-[var(--accent)] text-[var(--on-accent)] text-xs sm:text-sm font-bold shrink-0 min-h-[44px] ms-auto">
+              <span>{beginnerCompletedCount > 0 ? 'تابع المسار' : 'ابدأ من الصفر'}</span>
+              <ArrowLeft className="w-4 h-4" />
+            </span>
+          </Link>
         </section>
 
         {/* Row 2: Prominent Interactive Games Hub Bento Card */}

@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { CheckCircle2, Gamepad2, Home, Sparkles, X } from 'lucide-react';
+import { CheckCircle2, Gamepad2, GraduationCap, Home, Sparkles, X } from 'lucide-react';
 import { CHAPTERS_INDEX } from '../../data/chaptersIndex';
 import { chapterPath, ROUTES } from '../../routes';
 import { toArabicDigits } from '../../utils/arabicPlural';
@@ -109,6 +109,20 @@ export const Sidebar: React.FC<SidebarProps> = React.memo(
             >
               <Home className="w-4 h-4 shrink-0" />
               <span>الرئيسية (لوحة الأبواب)</span>
+            </Link>
+
+            <Link
+              to={ROUTES.BEGINNER}
+              onClick={onCloseMobile}
+              aria-current={activeNavKey === ROUTES.BEGINNER ? 'page' : undefined}
+              className={`w-full text-start px-3 py-2 rounded-xl border flex items-center gap-2.5 text-sm font-semibold transition-colors min-h-[44px] ${
+                activeNavKey === ROUTES.BEGINNER
+                  ? 'bg-[var(--accent-soft)] border-[var(--accent)] text-[var(--accent)]'
+                  : 'border-transparent hover:bg-[var(--bg)] text-[var(--fg)]'
+              }`}
+            >
+              <GraduationCap className="w-4 h-4 text-[var(--accent)] shrink-0" />
+              <span>مسار المبتدئ</span>
             </Link>
 
             <Link
