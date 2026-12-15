@@ -69,27 +69,27 @@ export const PwaStatusBar: React.FC = () => {
       {needRefresh && (
         <div
           role="status"
-          className="pointer-events-auto bento-card p-3.5 shadow-xl border-[var(--accent)]/40 flex flex-wrap items-center justify-between gap-2.5"
+          className="pointer-events-auto bento-card p-3.5 shadow-xl border-[var(--accent)]/40 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3"
         >
-          <div className="flex items-center gap-2.5 min-w-0">
+          <div className="flex items-start sm:items-center gap-2.5 min-w-0 flex-1">
             <span className="w-9 h-9 rounded-xl bg-[var(--accent-soft)] text-[var(--accent)] grid place-items-center shrink-0">
               <RefreshCw className="w-4 h-4" />
             </span>
-            <div className="min-w-0">
+            <div className="min-w-0 flex-1">
               <div className="text-xs sm:text-sm font-bold text-[var(--fg)]">
                 يتوفر تحديث جديد
               </div>
-              <div className="text-[11px] text-[var(--muted)]">
+              <div className="text-[11px] text-[var(--muted)] leading-relaxed">
                 أعد التحميل لتطبيق أحدث نسخة من «مفتاح التلاوة».
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0 w-full sm:w-auto justify-end">
             <button
               type="button"
               onClick={() => void updateServiceWorker(true)}
-              className="px-3.5 py-2 rounded-xl bg-[var(--accent)] text-[var(--on-accent)] text-xs font-bold cursor-pointer hover:opacity-95 min-h-[44px]"
+              className="flex-1 sm:flex-initial px-3.5 py-2 rounded-xl bg-[var(--accent)] text-[var(--on-accent)] text-xs font-bold cursor-pointer hover:opacity-95 min-h-[44px]"
             >
               تحديث
             </button>
@@ -97,7 +97,7 @@ export const PwaStatusBar: React.FC = () => {
               type="button"
               onClick={() => setNeedRefresh(false)}
               aria-label="تأجيل التحديث"
-              className="w-11 h-11 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-[var(--muted)] hover:text-[var(--fg)] grid place-items-center cursor-pointer"
+              className="w-11 h-11 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-[var(--muted)] hover:text-[var(--fg)] grid place-items-center cursor-pointer shrink-0"
             >
               <X className="w-4 h-4" />
             </button>

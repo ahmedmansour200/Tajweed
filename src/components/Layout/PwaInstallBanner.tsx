@@ -107,9 +107,9 @@ export const PwaInstallBanner: React.FC<PwaInstallBannerProps> = ({
   return (
     <section
       aria-label="تثبيت التطبيق"
-      className="bento-card p-4 sm:p-5 mb-6 border-[var(--accent)]/35 flex flex-wrap items-center justify-between gap-3"
+      className="bento-card p-4 sm:p-5 mb-6 border-[var(--accent)]/35 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3.5"
     >
-      <div className="flex items-center gap-3 min-w-0 flex-1">
+      <div className="flex items-start sm:items-center gap-3 min-w-0 flex-1">
         <div className="w-11 h-11 rounded-2xl bg-[var(--accent-soft)] text-[var(--accent)] grid place-items-center shrink-0">
           {showIos ? (
             iosContent.icon === 'external' ? (
@@ -121,11 +121,11 @@ export const PwaInstallBanner: React.FC<PwaInstallBannerProps> = ({
             <Download className="w-5 h-5" />
           )}
         </div>
-        <div className="min-w-0">
-          <h2 className="text-sm sm:text-base font-bold text-[var(--fg)]">
+        <div className="min-w-0 flex-1">
+          <h2 className="text-sm sm:text-base font-bold text-[var(--fg)] leading-snug">
             {showIos ? iosContent.title : 'ثبّت التطبيق على هاتفك'}
           </h2>
-          <p className="text-xs text-[var(--muted)] mt-0.5 leading-relaxed">
+          <p className="text-xs sm:text-sm text-[var(--muted)] mt-1 leading-relaxed">
             {showIos
               ? iosContent.description
               : 'افتح جميع الأبواب والألعاب فورًا دون اتصال بالإنترنت وبواجهة مستقلة.'}
@@ -133,14 +133,14 @@ export const PwaInstallBanner: React.FC<PwaInstallBannerProps> = ({
         </div>
       </div>
 
-      <div className="flex items-center gap-2 shrink-0 ms-auto">
+      <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto justify-end">
         {showAndroid && (
           <button
             type="button"
             onClick={() => void promptInstall()}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--accent)] text-[var(--on-accent)] text-xs sm:text-sm font-bold cursor-pointer hover:opacity-95 min-h-[44px]"
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--accent)] text-[var(--on-accent)] text-xs sm:text-sm font-bold cursor-pointer hover:opacity-95 min-h-[44px]"
           >
-            <Download className="w-4 h-4" />
+            <Download className="w-4 h-4 shrink-0" />
             <span>تثبيت التطبيق</span>
           </button>
         )}
@@ -149,16 +149,16 @@ export const PwaInstallBanner: React.FC<PwaInstallBannerProps> = ({
           <button
             type="button"
             onClick={() => void handleCopyLink()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--accent)] text-[var(--on-accent)] text-xs sm:text-sm font-bold cursor-pointer hover:opacity-95 min-h-[44px]"
+            className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--accent)] text-[var(--on-accent)] text-xs sm:text-sm font-bold cursor-pointer hover:opacity-95 min-h-[44px]"
           >
             {copied ? (
               <>
-                <Check className="w-4 h-4" />
+                <Check className="w-4 h-4 shrink-0" />
                 <span>تم نسخ الرابط ✓</span>
               </>
             ) : (
               <>
-                <Copy className="w-4 h-4" />
+                <Copy className="w-4 h-4 shrink-0" />
                 <span>نسخ الرابط</span>
               </>
             )}
@@ -169,7 +169,7 @@ export const PwaInstallBanner: React.FC<PwaInstallBannerProps> = ({
           type="button"
           onClick={dismissInstall}
           aria-label="إخفاء دعوة التثبيت"
-          className="w-11 h-11 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-[var(--muted)] hover:text-[var(--fg)] grid place-items-center cursor-pointer"
+          className="w-11 h-11 rounded-xl border border-[var(--line)] bg-[var(--bg)] text-[var(--muted)] hover:text-[var(--fg)] grid place-items-center cursor-pointer shrink-0"
         >
           <X className="w-4 h-4" />
         </button>
